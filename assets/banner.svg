@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Zyph Language: a hidden code language for Banglish and English">
+  <rect width="1280" height="420" fill="#3B0A15"/>
+  <g transform="translate(96 60) scale(1.5)">
+    <rect x="6" y="6" width="96" height="96" rx="18" fill="#6B0F1A" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="1.2"/>
+    <g fill="#FFFFFF"><circle cx="76" cy="54" r="3.6"/><circle cx="69.56" cy="69.56" r="2.4"/><circle cx="54" cy="76" r="3.6"/><circle cx="38.44" cy="69.56" r="2.4"/><circle cx="32" cy="54" r="3.6"/><circle cx="38.44" cy="38.44" r="2.4"/><circle cx="54" cy="32" r="3.6"/><circle cx="69.56" cy="38.44" r="2.4"/><path d="M54 39L69 54L54 69L39 54Z"/></g>
+    <path fill="#6B0F1A" d="M54 47L61 54L54 61L47 54Z"/>
+  </g>
+  <text x="290" y="150" font-family="Helvetica,Arial,sans-serif" font-size="86" font-weight="800" fill="#FFFFFF" letter-spacing="-2">Zyph Language</text>
+  <text x="292" y="205" font-family="Helvetica,Arial,sans-serif" font-size="30" fill="#F6C1CB">A hidden code language for Banglish and English.</text>
+  <rect x="96" y="276" width="86" height="78" rx="10" fill="#531427"/><rect x="106" y="350" width="66" height="4" rx="2" fill="#FFFFFF"/><text x="139" y="320" text-anchor="middle" font-family="Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="36" font-weight="700" fill="#FFFFFF">16</text><text x="139" y="342" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#D9B3BB">H</text>
+<rect x="196" y="276" width="86" height="78" rx="10" fill="#531427"/><rect x="206" y="350" width="66" height="4" rx="2" fill="#FFFFFF"/><text x="239" y="320" text-anchor="middle" font-family="Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="36" font-weight="700" fill="#FFFFFF">88</text><text x="239" y="342" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#D9B3BB">E</text>
+<rect x="296" y="276" width="86" height="78" rx="10" fill="#531427"/><rect x="306" y="350" width="66" height="4" rx="2" fill="#FFFFFF"/><text x="339" y="320" text-anchor="middle" font-family="Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="36" font-weight="700" fill="#FFFFFF">27</text><text x="339" y="342" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#D9B3BB">L</text>
+<rect x="396" y="276" width="86" height="78" rx="10" fill="#531427"/><rect x="406" y="350" width="66" height="4" rx="2" fill="#FFFFFF"/><text x="439" y="320" text-anchor="middle" font-family="Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="36" font-weight="700" fill="#FFFFFF">27</text><text x="439" y="342" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#D9B3BB">L</text>
+<rect x="496" y="276" width="86" height="78" rx="10" fill="#531427"/><rect x="506" y="350" width="66" height="4" rx="2" fill="#FFFFFF"/><text x="539" y="320" text-anchor="middle" font-family="Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="36" font-weight="700" fill="#FFFFFF">28</text><text x="539" y="342" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#D9B3BB">O</text>
+
+  <text x="640" y="326" font-family="Helvetica,Arial,sans-serif" font-size="30" fill="#D9B3BB">26 letter codes. Space is 34.</text>
+  <text x="640" y="366" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#D9B3BB">Spec, reference code, offline Android app.</text>
+</svg>

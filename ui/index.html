@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#2B0711">
+<meta name="description" content="Zyph Language: convert Banglish or English text into a numeric hidden code and back. Works offline.">
+<title>Zyph</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect x='6' y='6' width='96' height='96' rx='18' fill='%236B0F1A'/%3E%3Cpath d='M54 39L69 54L54 69L39 54Z' fill='%23fff'/%3E%3Cpath d='M54 47L61 54L54 61L47 54Z' fill='%236B0F1A'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#2B0711; --surf:#3C0D1A; --surf2:#531427; --line:#6E2338; --deep:#220510;
+  --tx:#FFFFFF; --mut:#D9B3BB; --pri:#FFFFFF; --pri-tx:#3B0A15;
+  --code:#FFFFFF; --txt:#F6C1CB; --bad:#FFB4A8; --ph:#A57783; --ring:#FFFFFF;
+  --scale:1;
+}
+:root[data-eff="light"]{
+  --bg:#FBF5F6; --surf:#FFFFFF; --surf2:#F4E4E7; --line:#E3C9CF; --deep:#F7EBEE;
+  --tx:#2B0711; --mut:#7A5560; --pri:#7A1424; --pri-tx:#FFFFFF;
+  --code:#7A1424; --txt:#9C3347; --bad:#B3261E; --ph:#A07F88; --ring:#7A1424;
+}
+:root[data-size="s"]{--scale:.92}
+:root[data-size="l"]{--scale:1.12}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);overflow:hidden}
+body{font:calc(16px*var(--scale))/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+#app{display:flex;flex-direction:column;height:100%;max-width:680px;margin:0 auto}
+header{padding:calc(14px + env(safe-area-inset-top)) 20px 4px;display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;flex:none}
+header h1{margin:0;font-size:1.5em;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+header small{display:block;color:var(--mut);font-size:.8em}
+main{flex:1;overflow-y:auto;padding:4px 16px 20px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.page{display:none}.page.on{display:block}
+#enc{--in:var(--txt);--out:var(--code)}
+#dec{--in:var(--code);--out:var(--txt)}
+
+.lab{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:.95em;font-weight:700}
+.lab small{color:var(--mut);font-weight:400;font-size:.85em}
+.lab .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+textarea{width:100%;min-height:132px;resize:none;display:block;background:var(--surf);color:var(--tx);
+  border:1.5px solid var(--line);border-radius:12px;padding:14px 15px;font:inherit;font-size:1.12em;line-height:1.45;outline:none;
+  -webkit-user-select:text;user-select:text}
+textarea:focus{border-color:var(--in)}
+textarea::placeholder{color:var(--ph)}
+
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button{font:inherit;font-size:.95em;font-weight:600;border:0;border-radius:999px;padding:11px 18px;background:var(--surf2);color:var(--tx);cursor:pointer}
+button:active{transform:scale(.96)}
+button.pri{background:var(--pri);color:var(--pri-tx)}
+button.ghost{background:transparent;color:var(--mut);padding-left:6px;padding-right:6px}
+button.danger{background:transparent;color:var(--bad);border:1.5px solid var(--line)}
+.grow{flex:1}
+
+.tape{min-height:132px;max-height:44vh;overflow-y:auto;background:var(--deep);border:1.5px dashed var(--line);border-radius:8px;
+  padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.tape:empty::before{content:attr(data-ph);color:var(--ph);font-size:1em}
+.tape.plain{display:block;white-space:pre-wrap;word-break:break-all;font:600 1.1em/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--out);-webkit-user-select:text;user-select:text}
+.tape.txt{display:block;white-space:pre-wrap;word-break:break-word;font:500 1.2em/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;color:var(--tx);-webkit-user-select:text;user-select:text}
+.tape .sp{width:16px}.tape .br{flex-basis:100%;height:0}
+.t{display:flex;flex-direction:column;align-items:center;min-width:36px;padding:5px 5px 4px;background:var(--surf);border-radius:5px;border-bottom:2px solid var(--out)}
+.t b{font:600 1.12em/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--out)}
+.t i{font-style:normal;font-size:.7em;color:var(--mut);line-height:1.3}
+.warn{color:var(--bad);font-size:.85em;margin:8px 2px 0;display:none}.warn.on{display:block}
+
+.seg{display:inline-flex;background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{background:transparent;padding:7px 14px;font-size:.88em;color:var(--mut)}
+.seg button[aria-checked=true]{background:var(--pri);color:var(--pri-tx)}
+
+.keygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.keygrid .t{min-width:0;padding:8px 2px 6px;border-bottom-color:var(--code)}
+.keygrid .t i{font-size:.9em;color:var(--txt);font-weight:700}
+.keygrid .t b{color:var(--code)}
+.note{color:var(--mut);font-size:.88em;margin:14px 2px 0}
+.note b{color:var(--tx);font-family:ui-monospace,Menlo,Consolas,monospace}
+
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
+.card h2{margin:0;padding:12px 16px 6px;font-size:.8em;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.card h2+.set{border-top:0}
+.set>div:first-child{min-width:0}
+.set .n{font-weight:600}
+.set .d{color:var(--mut);font-size:.82em}
+.sw2{position:relative;width:46px;height:28px;border-radius:999px;padding:0;background:var(--surf2);border:1.5px solid var(--line);flex:none}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--mut);transition:transform .15s}
+.sw2[aria-checked=true]{background:var(--pri);border-color:var(--pri)}
+.sw2[aria-checked=true]::after{transform:translateX(18px);background:var(--pri-tx)}
+.about{display:flex;gap:14px;align-items:center;padding:16px}
+.about .logo{width:52px;height:52px}
+.about p{margin:0}
+.about .v{color:var(--mut);font-size:.82em}
+a.lnk{color:var(--txt);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fine{color:var(--mut);font-size:.8em;padding:0 16px 14px;margin:0}
+
+nav{display:flex;gap:4px;border-top:1px solid var(--line);background:var(--deep);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.75em;padding:8px 0}
+nav button[aria-current=page]{color:var(--tx);background:var(--surf)}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.kb nav{display:none}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}.sw2::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <svg class="logo" viewBox="0 0 108 108" role="img" aria-label="Zyph logo"><rect x="6" y="6" width="96" height="96" rx="18" fill="#6B0F1A" stroke="#fff" stroke-opacity=".22"/><g fill="#fff"><circle cx="76" cy="54" r="3.6"/><circle cx="69.56" cy="69.56" r="2.4"/><circle cx="54" cy="76" r="3.6"/><circle cx="38.44" cy="69.56" r="2.4"/><circle cx="32" cy="54" r="3.6"/><circle cx="38.44" cy="38.44" r="2.4"/><circle cx="54" cy="32" r="3.6"/><circle cx="69.56" cy="38.44" r="2.4"/><path d="M54 39L69 54L54 69L39 54Z"/></g><path fill="#6B0F1A" d="M54 47L61 54L54 61L47 54Z"/></svg>
+    <div><h1>Zyph</h1><small>Hidden code language</small></div>
+  </header>
+
+  <main id="main">
+    <!-- Encode -->
+    <section class="page on" id="enc" aria-label="Encode">
+      <div class="lab"><span><i class="sw" style="background:var(--txt)"></i>Banglish / English</span><small id="encN">0 characters</small></div>
+      <textarea id="encIn" aria-label="Text to encode" placeholder="Type here, for example: ami valo achi" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="row"><button id="encPaste">Paste</button><button id="encClear" class="ghost">Clear</button></div>
+
+      <div class="lab"><span><i class="sw" style="background:var(--code)"></i>Zyph code</span><small>live</small></div>
+      <div class="tape" id="encOut" aria-live="polite" data-ph="Your code appears here as you type."></div>
+      <div class="row">
+        <button id="encCopy" class="pri">Copy</button>
+        <button id="encShare" style="display:none">Share</button>
+        <span class="grow"></span>
+        <button id="encTo">Open in Decode</button>
+      </div>
+    </section>
+
+    <!-- Decode -->
+    <section class="page" id="dec" aria-label="Decode">
+      <div class="lab"><span><i class="sw" style="background:var(--code)"></i>Zyph code</span><small id="decN">0 characters</small></div>
+      <textarea id="decIn" aria-label="Code to decode" placeholder="Paste code here, for example: 16 88 27 27 28" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="row"><button id="decPaste">Paste</button><button id="decClear" class="ghost">Clear</button></div>
+
+      <div class="lab"><span><i class="sw" style="background:var(--txt)"></i>Text</span>
+        <span class="seg" id="seg" role="radiogroup" aria-label="Letter case">
+          <button role="radio" data-c="lower">abc</button><button role="radio" data-c="title">Abc</button><button role="radio" data-c="upper">ABC</button>
+        </span>
+      </div>
+      <div class="tape txt" id="decOut" aria-live="polite" data-ph="Decoded text appears here."></div>
+      <div class="warn" id="decWarn"></div>
+      <div class="row">
+        <button id="decCopy" class="pri">Copy</button>
+        <button id="decShare" style="display:none">Share</button>
+        <span class="grow"></span>
+        <button id="decTo">Open in Encode</button>
+      </div>
+    </section>
+
+    <!-- Key -->
+    <section class="page" id="key" aria-label="Code key">
+      <div class="lab"><span>Code key</span><small>letter = code</small></div>
+      <div class="keygrid" id="keyGrid"></div>
+      <p class="note">Each letter has its own code. Codes are written with a space between them, and a space between words is code 34. Example: <b id="exIn"></b> becomes <b id="exOut"></b>.</p>
+      <p class="note">Digits and square brackets are written inside brackets, like <b>[5]</b>, so they can never be mistaken for a code. Other symbols stay as they are, and a new line stays a new line.</p>
+      <div class="row"><button id="keyCopy" class="pri">Copy key</button></div>
+    </section>
+
+    <!-- Settings -->
+    <section class="page" id="set" aria-label="Settings">
+      <div class="lab"><span>Settings</span></div>
+
+      <div class="card">
+        <h2>Appearance</h2>
+        <div class="set"><div><div class="n">Theme</div><div class="d">Follow the phone or choose one</div></div>
+          <span class="seg" data-k="theme" role="radiogroup" aria-label="Theme"><button role="radio" data-v="system">Auto</button><button role="radio" data-v="dark">Dark</button><button role="radio" data-v="light">Light</button></span></div>
+        <div class="set"><div><div class="n">Text size</div></div>
+          <span class="seg" data-k="size" role="radiogroup" aria-label="Text size"><button role="radio" data-v="s">S</button><button role="radio" data-v="m">M</button><button role="radio" data-v="l">L</button></span></div>
+      </div>
+
+      <div class="card">
+        <h2>Encoding</h2>
+        <div class="set"><div><div class="n">Code format</div><div class="d">Spaced is the standard. Both decode the same.</div></div>
+          <span class="seg" data-k="format" role="radiogroup" aria-label="Code format"><button role="radio" data-v="spaced">Spaced</button><button role="radio" data-v="compact">Compact</button></span></div>
+        <div class="set"><div><div class="n">Output view</div><div class="d">Tiles show the letter under each code</div></div>
+          <span class="seg" data-k="view" role="radiogroup" aria-label="Output view"><button role="radio" data-v="tiles">Tiles</button><button role="radio" data-v="plain">Plain</button></span></div>
+      </div>
+
+      <div class="card">
+        <h2>Decoding</h2>
+        <div class="set"><div><div class="n">Default letter case</div></div>
+          <span class="seg" data-k="case" role="radiogroup" aria-label="Default letter case"><button role="radio" data-v="lower">abc</button><button role="radio" data-v="title">Abc</button><button role="radio" data-v="upper">ABC</button></span></div>
+        <div class="set"><div><div class="n">Warn about unknown codes</div><div class="d">Unknown codes always show as ?</div></div>
+          <button class="sw2" role="switch" data-k="warn" aria-label="Warn about unknown codes"></button></div>
+      </div>
+
+      <div class="card">
+        <h2>Behavior</h2>
+        <div class="set"><div><div class="n">Haptic feedback</div><div class="d">Short vibration on copy</div></div>
+          <button class="sw2" role="switch" data-k="haptic" aria-label="Haptic feedback"></button></div>
+        <div class="set"><div><div class="n">Reopen on last tab</div></div>
+          <button class="sw2" role="switch" data-k="remTab" aria-label="Reopen on last tab"></button></div>
+        <div class="set"><div><div class="n">Keep my text</div><div class="d">Saves inputs on this device only</div></div>
+          <button class="sw2" role="switch" data-k="remText" aria-label="Keep my text"></button></div>
+      </div>
+
+      <div class="card">
+        <h2>Data</h2>
+        <div class="set"><div><div class="n">Clear saved text</div></div><button class="danger" id="clrText">Clear</button></div>
+        <div class="set"><div><div class="n">Reset settings</div></div><button class="danger" id="rstSet">Reset</button></div>
+      </div>
+
+      <div class="card">
+        <h2>About</h2>
+        <div class="about">
+          <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><rect x="6" y="6" width="96" height="96" rx="18" fill="#6B0F1A" stroke="#fff" stroke-opacity=".22"/><g fill="#fff"><circle cx="76" cy="54" r="3.6"/><circle cx="69.56" cy="69.56" r="2.4"/><circle cx="54" cy="76" r="3.6"/><circle cx="38.44" cy="69.56" r="2.4"/><circle cx="32" cy="54" r="3.6"/><circle cx="38.44" cy="38.44" r="2.4"/><circle cx="54" cy="32" r="3.6"/><circle cx="69.56" cy="38.44" r="2.4"/><path d="M54 39L69 54L54 69L39 54Z"/></g><path fill="#6B0F1A" d="M54 47L61 54L54 61L47 54Z"/></svg>
+          <div><p><b>Zyph Language</b></p><p class="v" id="ver"></p>
+          <p class="v">Developer: <a class="lnk" href="https://isaeedx.vercel.app" data-ext>Abu Saeed</a></p></div>
+        </div>
+        <p class="fine">Works fully offline. No internet, no accounts, no tracking, no AI. Zyph is an encoding for fun and light privacy, not encryption: do not use it to protect secrets.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Sections">
+    <button data-p="enc" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Encode</button>
+    <button data-p="dec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>Decode</button>
+    <button data-p="key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>Key</button>
+    <button data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+  </nav>
+</div>
+
+<script>
+/*ZYPH-CORE-BEGIN*/
+var Zyph = (function () {
+  'use strict';
+
+  var VERSION = '1.0';
+  var SPACE_CODE = '34';
+  var MAP = {
+    A: '00', B: '22', C: '44', D: '66', E: '88', F: '12', G: '14', H: '16',
+    I: '18', J: '23', K: '25', L: '27', M: '29', N: '32', O: '28', P: '26',
+    Q: '24', R: '19', S: '17', T: '15', U: '13', V: '99', W: '77', X: '55',
+    Y: '33', Z: '11'
+  };
+  var REV = {};
+  Object.keys(MAP).forEach(function (k) { REV[MAP[k]] = k; });
+
+  // Whitespace set, identical in every Zyph implementation (spec section 4.1).
+  var WS = '\\t\\v\\f \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff';
+  var WS_ONE = new RegExp('^[' + WS + ']$');
+  var DECODE_RE = '\\[([\\s\\S])\\]|([0-9]{2})|([0-9])|(\\r?\\n)|([' + WS + '\\r])|([\\s\\S])';
+
+  // Text -> tokens. Token: {t: 'l'|'x'|'br', big, small, s}
+  function tokensEncode(text) {
+    var out = [];
+    Array.from(String(text)).forEach(function (ch) {
+      if (/^[a-zA-Z]$/.test(ch)) {
+        var u = ch.toUpperCase();
+        out.push({ t: 'l', big: MAP[u], small: u, s: MAP[u] });
+      } else if (ch === '\n') {
+        out.push({ t: 'br', s: '\n' });
+      } else if (ch === '\r') {
+        /* dropped */
+      } else if (WS_ONE.test(ch)) {
+        out.push({ t: 'l', big: SPACE_CODE, small: 'space', s: SPACE_CODE });
+      } else if (/^[0-9\[\]]$/.test(ch)) {
+        out.push({ t: 'x', big: ch, small: '', s: '[' + ch + ']' });
+      } else {
+        out.push({ t: 'x', big: ch, small: '', s: ch });
+      }
+    });
+    return out;
+  }
+
+  // Code -> tokens. mode: 'lower' | 'title' | 'upper'
+  function tokensDecode(text, mode) {
+    var out = [], unmatched = 0, start = true, m;
+    var re = new RegExp(DECODE_RE, 'gu');
+    text = String(text);
+    while ((m = re.exec(text)) !== null) {
+      if (m[1] !== undefined) {
+        out.push({ t: 'x', big: m[1], small: '', s: m[1] });
+        start = false;
+      } else if (m[2] !== undefined) {
+        if (m[2] === SPACE_CODE) {
+          out.push({ t: 'sp', s: ' ' });
+          start = true;
+        } else if (REV[m[2]]) {
+          var L = REV[m[2]];
+          var c = mode === 'upper' ? L : (mode === 'title' && start ? L : L.toLowerCase());
+          out.push({ t: 'l', big: c, small: m[2], s: c });
+          start = false;
+        } else {
+          unmatched++;
+          out.push({ t: 'bad', big: '?', small: m[2], s: '?' });
+          start = false;
+        }
+      } else if (m[3] !== undefined) {
+        unmatched++;
+        out.push({ t: 'bad', big: '?', small: m[3], s: '?' });
+        start = false;
+      } else if (m[4] !== undefined) {
+        out.push({ t: 'br', s: '\n' });
+        start = true;
+      } else if (m[5] !== undefined) {
+        /* separator, ignored */
+      } else {
+        out.push({ t: 'x', big: m[6], small: '', s: m[6] });
+        start = false;
+      }
+    }
+    return { toks: out, unmatched: unmatched };
+  }
+
+  function joinEncoded(toks, compact) {
+    var o = '', prev = false;
+    toks.forEach(function (k) {
+      if (k.t === 'br') { o += '\n'; prev = false; }
+      else { o += (prev && !compact ? ' ' : '') + k.s; prev = true; }
+    });
+    return o;
+  }
+
+  function joinDecoded(toks) {
+    return toks.map(function (k) { return k.s; }).join('');
+  }
+
+  function encode(text, opts) {
+    return joinEncoded(tokensEncode(text), !!(opts && opts.compact));
+  }
+
+  function decode(code, opts) {
+    var r = tokensDecode(code, (opts && opts.case) || 'lower');
+    return { text: joinDecoded(r.toks), unmatched: r.unmatched };
+  }
+
+  return {
+    VERSION: VERSION, SPACE_CODE: SPACE_CODE, MAP: MAP, REV: REV,
+    encode: encode, decode: decode,
+    tokensEncode: tokensEncode, tokensDecode: tokensDecode,
+    joinEncoded: joinEncoded, joinDecoded: joinDecoded
+  };
+})();
+/*ZYPH-CORE-END*/
+</script>
+<script>
+(function () {
+'use strict';
+var APP_VERSION = '1.0.0';
+function $(id) { return document.getElementById(id); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+var bridge = window.Android && typeof window.Android.copy === 'function' ? window.Android : null;
+
+/* ---------- storage ---------- */
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function drop(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+var DEFAULTS = { theme: 'system', size: 'm', format: 'spaced', view: 'tiles', 'case': 'lower',
+                 warn: true, haptic: true, remTab: true, remText: false };
+var S = {};
+function loadSettings() {
+  var saved = {};
+  try { saved = JSON.parse(load('zyph.settings') || '{}') || {}; } catch (e) {}
+  S = {};
+  Object.keys(DEFAULTS).forEach(function (k) { S[k] = saved.hasOwnProperty(k) ? saved[k] : DEFAULTS[k]; });
+}
+function saveSettings() { store('zyph.settings', JSON.stringify(S)); }
+
+/* ---------- theme ---------- */
+var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function systemDark() {
+  try { if (bridge && typeof bridge.isNight === 'function') return !!bridge.isNight(); } catch (e) {}
+  return mq ? mq.matches : true;
+}
+function applyTheme() {
+  var dark = S.theme === 'dark' || (S.theme === 'system' && systemDark());
+  var root = document.documentElement;
+  root.setAttribute('data-eff', dark ? 'dark' : 'light');
+  root.setAttribute('data-size', S.size);
+  var bg = dark ? '#2B0711' : '#FBF5F6', nav = dark ? '#220510' : '#F7EBEE';
+  var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', bg);
+  try { if (bridge && typeof bridge.setTheme === 'function') bridge.setTheme(dark, bg, nav); } catch (e) {}
+}
+if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (S.theme === 'system') applyTheme(); });
+window.__zyphSystemChanged = function () { if (S.theme === 'system') applyTheme(); };
+
+/* ---------- rendering ---------- */
+var outEnc = '', outDec = '', lastDec = null;
+
+function paint(el, toks, str) {
+  el.className = 'tape';
+  while (el.firstChild) el.removeChild(el.firstChild);
+  if (!toks.length) return;
+  if (S.view === 'plain' || toks.length > 700) { el.className = 'tape plain'; el.textContent = str; return; }
+  var frag = document.createDocumentFragment();
+  toks.forEach(function (k) {
+    var n = document.createElement('span');
+    if (k.t === 'br') n.className = 'br';
+    else {
+      n.className = 't';
+      var b = document.createElement('b'); b.textContent = k.big; n.appendChild(b);
+      if (k.small) { var i = document.createElement('i'); i.textContent = k.small; n.appendChild(i); }
+    }
+    frag.appendChild(n);
+  });
+  el.appendChild(frag);
+}
+function updEnc() {
+  var v = $('encIn').value, toks = Zyph.tokensEncode(v);
+  outEnc = Zyph.joinEncoded(toks, S.format === 'compact');
+  paint($('encOut'), toks, outEnc);
+  $('encN').textContent = Array.from(v).length + ' characters';
+  if (S.remText) store('zyph.encText', v);
+}
+function updDec() {
+  var v = $('decIn').value, r = Zyph.tokensDecode(v, caseMode);
+  outDec = Zyph.joinDecoded(r.toks);
+  var d = $('decOut'); d.className = 'tape txt'; d.textContent = outDec;
+  $('decN').textContent = Array.from(v).length + ' characters';
+  var w = $('decWarn');
+  if (r.unmatched && S.warn) {
+    w.textContent = r.unmatched + (r.unmatched === 1 ? ' code does' : ' codes do') + ' not match any letter and show as ?.';
+    w.className = 'warn on';
+  } else w.className = 'warn';
+  if (S.remText) store('zyph.decText', v);
+}
+var caseMode = 'lower';
+function setCase(c) {
+  caseMode = c;
+  $$('#seg button').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-c') === c); });
+  updDec();
+}
+
+/* ---------- clipboard / share / links ---------- */
+function copyText(t) {
+  try { if (bridge) { bridge.copy(t); return true; } } catch (e) {}
+  try {
+    var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(a); a.select();
+    var ok = document.execCommand('copy'); document.body.removeChild(a); return ok;
+  } catch (e) { return false; }
+}
+function flash(b, txt) {
+  if (b._t) clearTimeout(b._t);
+  if (b._o === undefined || b._o === null) b._o = b.textContent;
+  b.textContent = txt;
+  b._t = setTimeout(function () { b.textContent = b._o; b._o = null; }, 1200);
+}
+function buzz() { try { if (S.haptic && bridge && bridge.haptic) bridge.haptic(); else if (S.haptic && navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+function doCopy(btn, text) {
+  if (!text) { flash(btn, 'Nothing to copy'); return; }
+  var ok = copyText(text); if (ok) buzz();
+  flash(btn, ok ? 'Copied' : 'Copy failed');
+}
+function doPaste(btn, ta, upd) {
+  var t = '';
+  try { if (bridge && bridge.paste) t = bridge.paste(); } catch (e) {}
+  if (t) { ta.value = t; upd(); return; }
+  if (!bridge && navigator.clipboard && navigator.clipboard.readText) {
+    navigator.clipboard.readText().then(function (x) { if (x) { ta.value = x; upd(); } else flash(btn, 'Clipboard empty'); })
+      .catch(function () { flash(btn, 'Paste blocked'); });
+    return;
+  }
+  flash(btn, 'Clipboard empty');
+}
+function doShare(text) {
+  if (!text) return;
+  try { if (bridge && bridge.share) { bridge.share(text); return; } } catch (e) {}
+  if (navigator.share) navigator.share({ text: text }).catch(function () {});
+}
+$$('a[data-ext]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    try { if (bridge && bridge.open) { bridge.open(a.href); return; } } catch (x) {}
+    window.open(a.href, '_blank', 'noopener');
+  });
+});
+
+/* ---------- navigation ---------- */
+var PAGES = ['enc', 'dec', 'key', 'set'];
+function show(p) {
+  PAGES.forEach(function (id) { $(id).className = 'page' + (id === p ? ' on' : ''); });
+  $$('nav button').forEach(function (b) {
+    if (b.getAttribute('data-p') === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  $('main').scrollTop = 0;
+  if (S.remTab) store('zyph.tab', p);
+}
+$$('nav button').forEach(function (b) { b.onclick = function () { show(b.getAttribute('data-p')); }; });
+
+/* ---------- main controls ---------- */
+$('encIn').addEventListener('input', updEnc);
+$('decIn').addEventListener('input', updDec);
+$('encPaste').onclick = function () { doPaste(this, $('encIn'), updEnc); };
+$('decPaste').onclick = function () { doPaste(this, $('decIn'), updDec); };
+$('encClear').onclick = function () { $('encIn').value = ''; updEnc(); $('encIn').focus(); };
+$('decClear').onclick = function () { $('decIn').value = ''; updDec(); $('decIn').focus(); };
+$('encCopy').onclick = function () { doCopy(this, outEnc); };
+$('decCopy').onclick = function () { doCopy(this, outDec); };
+$('encShare').onclick = function () { doShare(outEnc); };
+$('decShare').onclick = function () { doShare(outDec); };
+$('encTo').onclick = function () { $('decIn').value = outEnc; updDec(); show('dec'); };
+$('decTo').onclick = function () { $('encIn').value = outDec; updEnc(); show('enc'); };
+if (bridge || navigator.share) { $('encShare').style.display = ''; $('decShare').style.display = ''; }
+$$('#seg button').forEach(function (b) { b.onclick = function () { setCase(b.getAttribute('data-c')); }; });
+document.addEventListener('focusin', function (e) { if (e.target && e.target.tagName === 'TEXTAREA') document.body.classList.add('kb'); });
+document.addEventListener('focusout', function (e) { if (e.target && e.target.tagName === 'TEXTAREA') document.body.classList.remove('kb'); });
+
+/* ---------- key page ---------- */
+(function () {
+  var g = $('keyGrid'), lines = [];
+  function tile(big, small) {
+    var n = document.createElement('span'); n.className = 't';
+    var b = document.createElement('b'); b.textContent = big;
+    var i = document.createElement('i'); i.textContent = small;
+    n.appendChild(b); n.appendChild(i); g.appendChild(n);
+  }
+  Object.keys(Zyph.MAP).forEach(function (k) { tile(Zyph.MAP[k], k); lines.push(k + '=' + Zyph.MAP[k]); });
+  tile(Zyph.SPACE_CODE, 'space'); lines.push('SPACE=' + Zyph.SPACE_CODE);
+  $('exIn').textContent = 'Hello World';
+  $('exOut').textContent = Zyph.encode('Hello World');
+  $('keyCopy').onclick = function () { doCopy(this, lines.join('\n')); };
+})();
+
+/* ---------- settings page ---------- */
+function syncSettingsUI() {
+  $$('.seg[data-k]').forEach(function (g) {
+    var k = g.getAttribute('data-k');
+    $$('button', g).forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-v') === S[k]); });
+  });
+  $$('.sw2').forEach(function (b) { b.setAttribute('aria-checked', !!S[b.getAttribute('data-k')]); });
+}
+function onSetting(k) {
+  saveSettings();
+  if (k === 'theme' || k === 'size') applyTheme();
+  if (k === 'format' || k === 'view') updEnc();
+  if (k === 'case') setCase(S['case']);
+  if (k === 'warn') updDec();
+  if (k === 'remText') {
+    if (S.remText) { store('zyph.encText', $('encIn').value); store('zyph.decText', $('decIn').value); }
+    else { drop('zyph.encText'); drop('zyph.decText'); }
+  }
+  if (k === 'remTab' && !S.remTab) drop('zyph.tab');
+  syncSettingsUI();
+}
+$$('.seg[data-k]').forEach(function (g) {
+  var k = g.getAttribute('data-k');
+  $$('button', g).forEach(function (b) { b.onclick = function () { S[k] = b.getAttribute('data-v'); onSetting(k); }; });
+});
+$$('.sw2').forEach(function (b) {
+  var k = b.getAttribute('data-k');
+  b.onclick = function () { S[k] = !S[k]; onSetting(k); };
+});
+$('clrText').onclick = function () {
+  drop('zyph.encText'); drop('zyph.decText');
+  $('encIn').value = ''; $('decIn').value = ''; updEnc(); updDec(); flash(this, 'Cleared');
+};
+$('rstSet').onclick = function () {
+  S = {}; Object.keys(DEFAULTS).forEach(function (k) { S[k] = DEFAULTS[k]; });
+  saveSettings(); applyTheme(); syncSettingsUI(); setCase(S['case']); updEnc(); flash(this, 'Done');
+};
+$('ver').textContent = 'App ' + APP_VERSION + ' \u00b7 Language spec v' + Zyph.VERSION;
+
+/* ---------- init ---------- */
+loadSettings();
+applyTheme();
+syncSettingsUI();
+if (S.remText) { $('encIn').value = load('zyph.encText') || ''; $('decIn').value = load('zyph.decText') || ''; }
+setCase(S['case']);
+updEnc();
+var st = load('zyph.tab');
+if (S.remTab && PAGES.indexOf(st) > 0) show(st);
+})();
+</script>
+</body>
+</html>

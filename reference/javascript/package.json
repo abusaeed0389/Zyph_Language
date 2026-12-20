@@ -1,0 +1,11 @@
+{
+  "name": "zyph-lang",
+  "version": "1.0.0",
+  "description": "Reference implementation of the Zyph Language, a numeric hidden code language for Banglish and English text.",
+  "main": "zyph.js",
+  "bin": { "zyph": "cli.js" },
+  "scripts": { "test": "node test.js" },
+  "keywords": ["zyph", "encoding", "code-language", "banglish", "bangla"],
+  "author": "Abu Saeed (https://isaeedx.vercel.app)",
+  "license": "MIT"
+}

@@ -1,0 +1,261 @@
+{
+  "spec_version": "1.0",
+  "encode": [
+    {
+      "name": "empty",
+      "input": "",
+      "spaced": "",
+      "compact": ""
+    },
+    {
+      "name": "single letter",
+      "input": "a",
+      "spaced": "00",
+      "compact": "00"
+    },
+    {
+      "name": "hello world",
+      "input": "Hello World",
+      "spaced": "16 88 27 27 28 34 77 28 19 27 66",
+      "compact": "1688272728347728192766"
+    },
+    {
+      "name": "case is ignored",
+      "input": "bYe",
+      "spaced": "22 33 88",
+      "compact": "223388"
+    },
+    {
+      "name": "banglish",
+      "input": "ami valo achi",
+      "spaced": "00 29 18 34 99 00 27 28 34 00 44 16 18",
+      "compact": "00291834990027283400441618"
+    },
+    {
+      "name": "digits are escaped",
+      "input": "abc123",
+      "spaced": "00 22 44 [1] [2] [3]",
+      "compact": "002244[1][2][3]"
+    },
+    {
+      "name": "brackets are escaped",
+      "input": "a[b]",
+      "spaced": "00 [[] 22 []]",
+      "compact": "00[[]22[]]"
+    },
+    {
+      "name": "punctuation passes through",
+      "input": "Hi, you!",
+      "spaced": "16 18 , 34 33 28 13 !",
+      "compact": "1618,34332813!"
+    },
+    {
+      "name": "newline is kept",
+      "input": "a\nb",
+      "spaced": "00\n22",
+      "compact": "00\n22"
+    },
+    {
+      "name": "crlf drops the CR",
+      "input": "a\r\nb",
+      "spaced": "00\n22",
+      "compact": "00\n22"
+    },
+    {
+      "name": "tab becomes space",
+      "input": "a\tb",
+      "spaced": "00 34 22",
+      "compact": "003422"
+    },
+    {
+      "name": "each space is a code",
+      "input": "a  b",
+      "spaced": "00 34 34 22",
+      "compact": "00343422"
+    },
+    {
+      "name": "leading and trailing space",
+      "input": " a ",
+      "spaced": "34 00 34",
+      "compact": "340034"
+    },
+    {
+      "name": "non-ascii passes through",
+      "input": "ami বাংলা",
+      "spaced": "00 29 18 34 ব া ং ল া",
+      "compact": "00291834বাংলা"
+    },
+    {
+      "name": "emoji passes through",
+      "input": "a😀b",
+      "spaced": "00 😀 22",
+      "compact": "00😀22"
+    },
+    {
+      "name": "non-breaking space",
+      "input": "a b",
+      "spaced": "00 34 22",
+      "compact": "003422"
+    },
+    {
+      "name": "all letters",
+      "input": "abcdefghijklmnopqrstuvwxyz",
+      "spaced": "00 22 44 66 88 12 14 16 18 23 25 27 29 32 28 26 24 19 17 15 13 99 77 55 33 11",
+      "compact": "0022446688121416182325272932282624191715139977553311"
+    }
+  ],
+  "decode": [
+    {
+      "name": "empty",
+      "input": "",
+      "lower": "",
+      "unmatched": 0,
+      "title": "",
+      "upper": ""
+    },
+    {
+      "name": "hello world",
+      "input": "16 88 27 27 28 34 77 28 19 27 66",
+      "lower": "hello world",
+      "unmatched": 0,
+      "title": "Hello World",
+      "upper": "HELLO WORLD"
+    },
+    {
+      "name": "compact form",
+      "input": "22113334",
+      "lower": "bzy ",
+      "unmatched": 0,
+      "title": "Bzy ",
+      "upper": "BZY "
+    },
+    {
+      "name": "spaced and compact mix",
+      "input": "22 1133 34",
+      "lower": "bzy ",
+      "unmatched": 0,
+      "title": "Bzy ",
+      "upper": "BZY "
+    },
+    {
+      "name": "newline is kept",
+      "input": "00\n22",
+      "lower": "a\nb",
+      "unmatched": 0,
+      "title": "A\nB",
+      "upper": "A\nB"
+    },
+    {
+      "name": "crlf is a newline",
+      "input": "00\r\n22",
+      "lower": "a\nb",
+      "unmatched": 0,
+      "title": "A\nB",
+      "upper": "A\nB"
+    },
+    {
+      "name": "title case restarts after space",
+      "input": "16 18 34 16 18",
+      "lower": "hi hi",
+      "unmatched": 0,
+      "title": "Hi Hi",
+      "upper": "HI HI"
+    },
+    {
+      "name": "title case restarts after newline",
+      "input": "16 18\n16 18",
+      "lower": "hi\nhi",
+      "unmatched": 0,
+      "title": "Hi\nHi",
+      "upper": "HI\nHI"
+    },
+    {
+      "name": "unknown pair",
+      "input": "01",
+      "lower": "?",
+      "unmatched": 1,
+      "title": "?",
+      "upper": "?"
+    },
+    {
+      "name": "unknown pair among letters",
+      "input": "16 01 18",
+      "lower": "h?i",
+      "unmatched": 1,
+      "title": "H?i",
+      "upper": "H?I"
+    },
+    {
+      "name": "lone digit",
+      "input": "1",
+      "lower": "?",
+      "unmatched": 1,
+      "title": "?",
+      "upper": "?"
+    },
+    {
+      "name": "odd digit run",
+      "input": "123",
+      "lower": "f?",
+      "unmatched": 1,
+      "title": "F?",
+      "upper": "F?"
+    },
+    {
+      "name": "escaped digit",
+      "input": "16 [5] 18",
+      "lower": "h5i",
+      "unmatched": 0,
+      "title": "H5i",
+      "upper": "H5I"
+    },
+    {
+      "name": "escaped bracket",
+      "input": "[[] []]",
+      "lower": "[]",
+      "unmatched": 0,
+      "title": "[]",
+      "upper": "[]"
+    },
+    {
+      "name": "stray bracket passes through",
+      "input": "[ 16",
+      "lower": "[h",
+      "unmatched": 0,
+      "title": "[h",
+      "upper": "[H"
+    },
+    {
+      "name": "punctuation passes through",
+      "input": "16 18 , 34 33 28 13 !",
+      "lower": "hi, you!",
+      "unmatched": 0,
+      "title": "Hi, You!",
+      "upper": "HI, YOU!"
+    },
+    {
+      "name": "extra whitespace is ignored",
+      "input": "  16   18  ",
+      "lower": "hi",
+      "unmatched": 0,
+      "title": "Hi",
+      "upper": "HI"
+    },
+    {
+      "name": "non-ascii passes through",
+      "input": "16 ব",
+      "lower": "hব",
+      "unmatched": 0,
+      "title": "Hব",
+      "upper": "Hব"
+    },
+    {
+      "name": "escaped emoji",
+      "input": "[😀]",
+      "lower": "😀",
+      "unmatched": 0,
+      "title": "😀",
+      "upper": "😀"
+    }
+  ]
+}

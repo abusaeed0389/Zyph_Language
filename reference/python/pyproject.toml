@@ -1,0 +1,18 @@
+[project]
+name = "zyph-lang"
+version = "1.0.0"
+description = "Reference implementation of the Zyph Language, a numeric hidden code language for Banglish and English text."
+readme = "../../README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Abu Saeed" }]
+keywords = ["zyph", "encoding", "banglish", "bangla", "code-language"]
+
+[project.urls]
+Homepage = "https://isaeedx.vercel.app"
+
+[project.scripts]
+zyph = "zyph:main"
+
+[tool.setuptools]
+py-modules = ["zyph"]
