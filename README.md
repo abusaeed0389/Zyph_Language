@@ -84,13 +84,16 @@ Zyph.decode('22 33 88', { case: 'upper' }); // { text: 'BYE', unmatched: 0 }
 
 The app is the same interface wrapped in a WebView. Everything happens on the phone: no internet permission, no accounts, no tracking, no AI.
 
-- **Encode**: type Banglish or English and watch the code appear as tiles (code on top, letter below), or as plain text. Copy, Share and Paste are built in.
-- **Decode**: paste a code and read the text in `abc`, `Abc` or `ABC`. Unknown codes show as `?` with a warning.
-- **Key**: the full table, with a button to copy it.
-- **Settings**: dark, light or automatic theme, text size, spaced or compact codes, tiles or plain output, default letter case, haptic feedback, and optional memory of your last tab and text.
-- **Open in Decode / Open in Encode** sends a result to the other tab.
+- **Encode**: type Banglish or English and watch the code appear as tiles (code on top, letter below), or as plain text. Copy, Share, Save as TXT and Favourite are one tap away.
+- **Decode**: paste a code and read the text in `abc`, `Abc` or `ABC`. Unknown codes show as `?`, and the warning lists which codes were not recognised.
+- **Key**: the full table as tappable tiles. Search by letter or code, tap a tile to copy one code, or copy the full key.
+- **History and Favourites**: results you copy, share or save are kept on the device. Star the ones you want to keep, export them as a TXT file, or clear everything with a confirmation. Turn history off or choose its size in Settings.
+- **Bangla and English interface**: switch in Settings. Only the app text changes; the Zyph code never does.
+- **Settings**: Appearance, Language, Encoding, Decoding, Behavior, Data management and About, each with a short description, reset and delete-all confirmations, and haptic feedback.
+- **About**: version, developer, website, repository, latest APK, portfolio, bug report, share, and the privacy policy.
+- **Open in Decode / Open in Encode** sends a result to the other tab, and your text is kept when you switch tabs.
 
-Colors are maroon and white in both themes.
+Colors are maroon and white in both themes. The privacy policy is in [PRIVACY.md](PRIVACY.md).
 
 ### Get the APK
 
@@ -113,12 +116,14 @@ Zyph-Language/
 ├── docs/
 │   ├── SPEC.md              Language specification (normative)
 │   ├── GITHUB-SETUP.md      Publish the repo and build the APK, phone friendly
+│   ├── UPDATING.md          Build and update the APK, add a Bengali font
 │   └── DESIGN.md            Why Zyph works the way it does
 ├── spec/test-vectors.json   Conformance tests shared by every implementation
 ├── reference/
 │   ├── python/              zyph.py, tests, CLI
 │   └── javascript/          zyph.js, tests, CLI
 ├── ui/index.html            The app and web playground (single file)
+├── PRIVACY.md               Privacy policy
 ├── android/                 Android project that wraps ui/
 ├── tools/                   sync_core.py, gen_vectors.py
 ├── assets/                  Logo, banner, social preview

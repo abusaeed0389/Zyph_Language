@@ -12,213 +12,353 @@
 :root{
   --bg:#2B0711; --surf:#3C0D1A; --surf2:#531427; --line:#6E2338; --deep:#220510;
   --tx:#FFFFFF; --mut:#D9B3BB; --pri:#FFFFFF; --pri-tx:#3B0A15;
-  --code:#FFFFFF; --txt:#F6C1CB; --bad:#FFB4A8; --ph:#A57783; --ring:#FFFFFF;
-  --scale:1;
+  --code:#FFFFFF; --txt:#F6C1CB; --bad:#FFB4A8; --ph:#A57783; --ring:#FFFFFF; --ok:#BFE8C8;
+  --scrim:rgba(10,0,4,.62); --scale:1; --ease:cubic-bezier(.22,1,.36,1);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Bengali","Hind Siliguri","Kalpurush","SolaimanLipi",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 :root[data-eff="light"]{
   --bg:#FBF5F6; --surf:#FFFFFF; --surf2:#F4E4E7; --line:#E3C9CF; --deep:#F7EBEE;
   --tx:#2B0711; --mut:#7A5560; --pri:#7A1424; --pri-tx:#FFFFFF;
-  --code:#7A1424; --txt:#9C3347; --bad:#B3261E; --ph:#A07F88; --ring:#7A1424;
+  --code:#7A1424; --txt:#9C3347; --bad:#B3261E; --ph:#A07F88; --ring:#7A1424; --ok:#1B6B3A;
+  --scrim:rgba(43,7,17,.38);
 }
 :root[data-size="s"]{--scale:.92}
 :root[data-size="l"]{--scale:1.12}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);overflow:hidden}
-body{font:calc(16px*var(--scale))/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
-  -webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body{font:400 calc(16px*var(--scale))/1.5 var(--sans);-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+html[lang=bn] body{line-height:1.65}
 :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+[hidden]{display:none!important}
 #app{display:flex;flex-direction:column;height:100%;max-width:680px;margin:0 auto}
-header{padding:calc(14px + env(safe-area-inset-top)) 20px 4px;display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;flex:none}
-header h1{margin:0;font-size:1.5em;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-header small{display:block;color:var(--mut);font-size:.8em}
-main{flex:1;overflow-y:auto;padding:4px 16px 20px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.page{display:none}.page.on{display:block}
+.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+header{padding:calc(12px + env(safe-area-inset-top)) 20px 4px;display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;flex:none}
+header h1{margin:0;font-size:1.4em;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+header small{display:block;color:var(--mut);font-size:.8em;margin-top:2px}
+main{flex:1;overflow-y:auto;padding:4px 16px 24px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+.page{display:none}
+.page.on{display:block;animation:in .18s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #enc{--in:var(--txt);--out:var(--code)}
 #dec{--in:var(--code);--out:var(--txt)}
+.title{margin:16px 2px 4px;font-size:1.25em;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0 2px 8px;color:var(--mut);font-size:.88em}
 
-.lab{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:.95em;font-weight:700}
+.lab{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 8px;font-size:.92em;font-weight:700}
 .lab small{color:var(--mut);font-weight:400;font-size:.85em}
 .lab .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
-textarea{width:100%;min-height:132px;resize:none;display:block;background:var(--surf);color:var(--tx);
-  border:1.5px solid var(--line);border-radius:12px;padding:14px 15px;font:inherit;font-size:1.12em;line-height:1.45;outline:none;
-  -webkit-user-select:text;user-select:text}
-textarea:focus{border-color:var(--in)}
-textarea::placeholder{color:var(--ph)}
+textarea,input[type=search]{width:100%;display:block;background:var(--surf);color:var(--tx);border:1.5px solid var(--line);border-radius:12px;
+  padding:14px 16px;font:inherit;font-size:1.08em;line-height:1.5;outline:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
+textarea{min-height:112px;resize:none;overflow-y:auto}
+textarea:focus,input[type=search]:focus{border-color:var(--in,var(--ring))}
+textarea::placeholder,input::placeholder{color:var(--ph)}
+input[type=search]{padding:11px 16px 11px 44px;font-size:1em;-webkit-appearance:none;appearance:none;border-radius:999px}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+.sbox{position:relative;margin-top:12px}
+.sbox .ic{position:absolute;left:16px;top:50%;margin-top:-10px;color:var(--mut);pointer-events:none}
 
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-button{font:inherit;font-size:.95em;font-weight:600;border:0;border-radius:999px;padding:11px 18px;background:var(--surf2);color:var(--tx);cursor:pointer}
-button:active{transform:scale(.96)}
-button.pri{background:var(--pri);color:var(--pri-tx)}
-button.ghost{background:transparent;color:var(--mut);padding-left:6px;padding-right:6px}
-button.danger{background:transparent;color:var(--bad);border:1.5px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .grow{flex:1}
+button{font:inherit;font-size:.95em;font-weight:600;border:0;border-radius:999px;padding:0 18px;min-height:44px;background:var(--surf2);color:var(--tx);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,background-color .15s;line-height:1.25}
+button:active{transform:scale(.97)}
+button.pri{background:var(--pri);color:var(--pri-tx)}
+button.ghost{background:transparent;color:var(--mut);padding:0 12px}
+button.danger{background:transparent;color:var(--bad);border:1.5px solid var(--line)}
+button.block{width:100%}
+.ib{width:44px;padding:0;flex:none}
+.ib.sm{width:40px;min-height:40px}
+.ib[aria-pressed=true]{background:var(--pri);color:var(--pri-tx)}
+.ib[aria-pressed=true] .ic{fill:currentColor}
 
-.tape{min-height:132px;max-height:44vh;overflow-y:auto;background:var(--deep);border:1.5px dashed var(--line);border-radius:8px;
-  padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
-.tape:empty::before{content:attr(data-ph);color:var(--ph);font-size:1em}
-.tape.plain{display:block;white-space:pre-wrap;word-break:break-all;font:600 1.1em/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--out);-webkit-user-select:text;user-select:text}
-.tape.txt{display:block;white-space:pre-wrap;word-break:break-word;font:500 1.2em/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;color:var(--tx);-webkit-user-select:text;user-select:text}
-.tape .sp{width:16px}.tape .br{flex-basis:100%;height:0}
-.t{display:flex;flex-direction:column;align-items:center;min-width:36px;padding:5px 5px 4px;background:var(--surf);border-radius:5px;border-bottom:2px solid var(--out)}
-.t b{font:600 1.12em/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--out)}
+.tape{min-height:112px;max-height:44vh;overflow-y:auto;background:var(--deep);border:1.5px dashed var(--line);border-radius:12px;
+  padding:14px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.tape.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;border-style:solid;border-color:var(--line)}
+.tape.empty .ic{width:24px;height:24px;color:var(--ph);margin-bottom:6px}
+.tape.empty b{font-size:.95em;font-weight:600;color:var(--mut)}
+.tape.empty span{font-size:.85em;color:var(--ph)}
+.tape.plain{display:block;white-space:pre-wrap;word-break:break-all;font:600 1.08em/1.55 var(--mono);color:var(--out);-webkit-user-select:text;user-select:text}
+.tape.txt{display:block;white-space:pre-wrap;word-break:break-word;font:500 1.15em/1.6 var(--sans);color:var(--tx);-webkit-user-select:text;user-select:text}
+.tape .br{flex-basis:100%;height:0}
+.t{display:flex;flex-direction:column;align-items:center;min-width:36px;padding:5px 5px 4px;background:var(--surf);border-radius:6px;border-bottom:2px solid var(--out)}
+.t b{font:600 1.1em/1.2 var(--mono);color:var(--out)}
 .t i{font-style:normal;font-size:.7em;color:var(--mut);line-height:1.3}
-.warn{color:var(--bad);font-size:.85em;margin:8px 2px 0;display:none}.warn.on{display:block}
+.t.sp{background:transparent;border-bottom-style:dashed}
+.msg{margin:10px 2px 0;font-size:.85em;display:none}
+.msg.on{display:block}
+.msg.warn{color:var(--bad)}
+.msg.info{color:var(--mut)}
 
 .seg{display:inline-flex;background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:3px}
-.seg button{background:transparent;padding:7px 14px;font-size:.88em;color:var(--mut)}
+.seg button{background:transparent;padding:0 14px;min-height:36px;font-size:.88em;color:var(--mut)}
 .seg button[aria-checked=true]{background:var(--pri);color:var(--pri-tx)}
+.seg.full{display:flex;width:100%}
+.seg.full button{flex:1}
 
-.keygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
-.keygrid .t{min-width:0;padding:8px 2px 6px;border-bottom-color:var(--code)}
-.keygrid .t i{font-size:.9em;color:var(--txt);font-weight:700}
-.keygrid .t b{color:var(--code)}
-.note{color:var(--mut);font-size:.88em;margin:14px 2px 0}
-.note b{color:var(--tx);font-family:ui-monospace,Menlo,Consolas,monospace}
+/* key */
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-top:12px}
+.kt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px 8px;border-radius:12px;background:var(--surf);border:1px solid var(--line);color:var(--tx);min-height:0}
+.kt strong{font-size:1.35em;font-weight:700;line-height:1.1;color:var(--txt)}
+.kt.space strong{font-size:.8em;line-height:1.7;letter-spacing:.02em}
+.kt span{font:600 1em/1.2 var(--mono);color:var(--code)}
+.kt:active{background:var(--surf2)}
+.empty-box{text-align:center;color:var(--mut);padding:36px 16px}
+.empty-box .ic{width:28px;height:28px;color:var(--ph);margin-bottom:8px}
+.empty-box b{display:block;color:var(--tx);font-weight:600;margin-bottom:4px}
+.empty-box span{font-size:.88em}
+.empty-box button{margin-top:16px}
+.note{color:var(--mut);font-size:.88em;margin:16px 2px 0}
+.note b{color:var(--tx);font-family:var(--mono);font-weight:600}
 
-.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden}
-.card h2{margin:0;padding:12px 16px 6px;font-size:.8em;font-weight:700;color:var(--mut);letter-spacing:.02em}
-.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+/* history */
+.hl{list-style:none;margin:12px 0 0;padding:0}
+.h{padding:14px 2px;border-top:1px solid var(--line)}
+.h:first-child{border-top:0}
+.h-top{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:.8em}
+.tag{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:700;font-size:.95em;background:var(--surf2);color:var(--tx)}
+.h p{margin:6px 0 0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:break-word;white-space:pre-wrap}
+.h.open p{-webkit-line-clamp:unset}
+.h .h-in{color:var(--txt)}
+.h .h-out{font:500 .95em/1.5 var(--mono);color:var(--code)}
+.h.dec .h-in{font:500 .95em/1.5 var(--mono);color:var(--code)}
+.h.dec .h-out{font:500 1em/1.55 var(--sans);color:var(--txt)}
+.h-act{display:flex;gap:4px;margin-top:8px;margin-left:-8px}
+.h-act button{background:transparent;color:var(--mut)}
+.h-act button:active{background:var(--surf2)}
+.h-act .bad{color:var(--bad)}
+
+/* settings */
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;margin:0 0 16px;overflow:hidden}
+.card h2{margin:0;padding:14px 16px 6px;font-size:.78em;font-weight:700;color:var(--mut);letter-spacing:.03em;text-transform:uppercase}
+html[lang=bn] .card h2{text-transform:none;letter-spacing:0;font-size:.85em}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);min-height:56px}
 .card h2+.set{border-top:0}
-.set>div:first-child{min-width:0}
+.set>div:first-child{min-width:0;flex:1}
 .set .n{font-weight:600}
-.set .d{color:var(--mut);font-size:.82em}
-.sw2{position:relative;width:46px;height:28px;border-radius:999px;padding:0;background:var(--surf2);border:1.5px solid var(--line);flex:none}
-.sw2::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--mut);transition:transform .15s}
+.set .d{color:var(--mut);font-size:.82em;line-height:1.4}
+.set button.danger{flex:none;min-height:40px;padding:0 16px}
+.sw2{position:relative;width:50px;height:30px;border-radius:999px;padding:0;background:var(--surf2);border:1.5px solid var(--line);flex:none;min-height:0}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--mut);transition:transform .15s var(--ease)}
 .sw2[aria-checked=true]{background:var(--pri);border-color:var(--pri)}
-.sw2[aria-checked=true]::after{transform:translateX(18px);background:var(--pri-tx)}
-.about{display:flex;gap:14px;align-items:center;padding:16px}
-.about .logo{width:52px;height:52px}
+.sw2[aria-checked=true]::after{transform:translateX(20px);background:var(--pri-tx)}
+.about{display:flex;gap:16px;align-items:center;padding:8px 16px 14px}
+.about .logo{width:56px;height:56px}
 .about p{margin:0}
 .about .v{color:var(--mut);font-size:.82em}
-a.lnk{color:var(--txt);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.fine{color:var(--mut);font-size:.8em;padding:0 16px 14px;margin:0}
+.about-d{margin:0;padding:0 16px 14px;color:var(--mut);font-size:.9em}
+.lk{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);color:var(--tx);text-decoration:none;min-height:56px;width:100%;background:none;border-radius:0;font-weight:400;text-align:left;justify-content:flex-start}
+.lk>.ic:first-child{color:var(--mut)}
+.lk .tx{flex:1;min-width:0}
+.lk .tx b{display:block;font-weight:600;font-size:1em}
+.lk .tx span{display:block;color:var(--mut);font-size:.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk>.ic:last-child{color:var(--ph);width:16px;height:16px}
+.lk:active{background:var(--surf2)}
+.fine{color:var(--mut);font-size:.8em;padding:12px 16px 16px;margin:0;border-top:1px solid var(--line)}
 
-nav{display:flex;gap:4px;border-top:1px solid var(--line);background:var(--deep);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;background:none;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.75em;padding:8px 0}
+nav{display:flex;gap:2px;border-top:1px solid var(--line);background:var(--deep);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-width:0;background:none;border-radius:12px;color:var(--mut);flex-direction:column;gap:2px;font-size:.7em;padding:6px 0;min-height:54px;font-weight:600}
 nav button[aria-current=page]{color:var(--tx);background:var(--surf)}
-nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .ic{width:22px;height:22px}
 body.kb nav{display:none}
-@media (prefers-reduced-motion:reduce){button:active{transform:none}.sw2::after{transition:none}}
+
+/* toast + sheet */
+#toast{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;z-index:30;display:flex;align-items:center;gap:12px;
+  background:var(--pri);color:var(--pri-tx);padding:12px 16px;border-radius:12px;font-size:.92em;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s var(--ease)}
+body.kb #toast{bottom:16px}
+#toast.on{opacity:1;transform:none;pointer-events:auto}
+#toast span{flex:1}
+#toast button{min-height:32px;padding:0 10px;background:transparent;color:var(--pri-tx);text-decoration:underline;border-radius:8px}
+.sheet-wrap{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:var(--scrim);animation:fade .18s}
+.sheet{position:relative;width:100%;max-width:680px;max-height:86vh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-bottom:0;
+  border-radius:20px 20px 0 0;padding:20px 20px calc(16px + env(safe-area-inset-bottom));animation:up .22s var(--ease)}
+.sheet h2{margin:0 0 8px;font-size:1.15em;font-weight:700}
+.sheet-body{overflow-y:auto;color:var(--mut);font-size:.92em;-webkit-user-select:text;user-select:text}
+.sheet-body p{margin:0 0 12px}
+.sheet-body h3{margin:16px 0 4px;font-size:1em;color:var(--tx)}
+.sheet-body h3:first-child{margin-top:0}
+.sheet-act{display:flex;gap:8px;margin-top:16px}
+.sheet-act button{flex:1}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none}}
+@media (max-height:480px){header small{display:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <svg class="logo" viewBox="0 0 108 108" role="img" aria-label="Zyph logo"><rect x="6" y="6" width="96" height="96" rx="18" fill="#6B0F1A" stroke="#fff" stroke-opacity=".22"/><g fill="#fff"><circle cx="76" cy="54" r="3.6"/><circle cx="69.56" cy="69.56" r="2.4"/><circle cx="54" cy="76" r="3.6"/><circle cx="38.44" cy="69.56" r="2.4"/><circle cx="32" cy="54" r="3.6"/><circle cx="38.44" cy="38.44" r="2.4"/><circle cx="54" cy="32" r="3.6"/><circle cx="69.56" cy="38.44" r="2.4"/><path d="M54 39L69 54L54 69L39 54Z"/></g><path fill="#6B0F1A" d="M54 47L61 54L54 61L47 54Z"/></svg>
-    <div><h1>Zyph</h1><small>Hidden code language</small></div>
+    <div><h1>Zyph</h1><small data-i="tag">Hidden code language</small></div>
   </header>
 
   <main id="main">
     <!-- Encode -->
-    <section class="page on" id="enc" aria-label="Encode">
-      <div class="lab"><span><i class="sw" style="background:var(--txt)"></i>Banglish / English</span><small id="encN">0 characters</small></div>
-      <textarea id="encIn" aria-label="Text to encode" placeholder="Type here, for example: ami valo achi" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
-      <div class="row"><button id="encPaste">Paste</button><button id="encClear" class="ghost">Clear</button></div>
+    <section class="page on" id="enc" aria-labelledby="navEnc">
+      <div class="lab"><span><i class="sw" style="background:var(--txt)"></i><span data-i="encLabel">Banglish / English</span></span><small id="encN"></small></div>
+      <textarea id="encIn" data-iph="encPh" data-iaria="encAria" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="row"><button id="encPaste"><svg class="ic" data-ic="paste"></svg><span data-i="paste">Paste</span></button><button id="encClear" class="ghost"><svg class="ic" data-ic="x"></svg><span data-i="clear">Clear</span></button></div>
 
-      <div class="lab"><span><i class="sw" style="background:var(--code)"></i>Zyph code</span><small>live</small></div>
-      <div class="tape" id="encOut" aria-live="polite" data-ph="Your code appears here as you type."></div>
+      <div class="lab"><span><i class="sw" style="background:var(--code)"></i><span data-i="zcode">Zyph code</span></span><small data-i="live">live</small></div>
+      <div class="tape" id="encOut" aria-live="polite"></div>
       <div class="row">
-        <button id="encCopy" class="pri">Copy</button>
-        <button id="encShare" style="display:none">Share</button>
-        <span class="grow"></span>
-        <button id="encTo">Open in Decode</button>
+        <button id="encCopy" class="pri grow"><svg class="ic" data-ic="copy"></svg><span data-i="copy">Copy</span></button>
+        <button id="encShare" class="ib" data-iaria="share" style="display:none"><svg class="ic" data-ic="share"></svg></button>
+        <button id="encSave" class="ib" data-iaria="saveTxt"><svg class="ic" data-ic="file"></svg></button>
+        <button id="encFav" class="ib" data-iaria="fav" aria-pressed="false"><svg class="ic" data-ic="star"></svg></button>
       </div>
+      <div class="row"><button id="encTo" class="block"><svg class="ic" data-ic="swap"></svg><span data-i="openDec">Open in Decode</span></button></div>
     </section>
 
     <!-- Decode -->
-    <section class="page" id="dec" aria-label="Decode">
-      <div class="lab"><span><i class="sw" style="background:var(--code)"></i>Zyph code</span><small id="decN">0 characters</small></div>
-      <textarea id="decIn" aria-label="Code to decode" placeholder="Paste code here, for example: 16 88 27 27 28" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
-      <div class="row"><button id="decPaste">Paste</button><button id="decClear" class="ghost">Clear</button></div>
+    <section class="page" id="dec" aria-labelledby="navDec">
+      <div class="lab"><span><i class="sw" style="background:var(--code)"></i><span data-i="zcode">Zyph code</span></span><small id="decN"></small></div>
+      <textarea id="decIn" data-iph="decPh" data-iaria="decAria" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="row"><button id="decPaste"><svg class="ic" data-ic="paste"></svg><span data-i="paste">Paste</span></button><button id="decClear" class="ghost"><svg class="ic" data-ic="x"></svg><span data-i="clear">Clear</span></button></div>
 
-      <div class="lab"><span><i class="sw" style="background:var(--txt)"></i>Text</span>
-        <span class="seg" id="seg" role="radiogroup" aria-label="Letter case">
+      <div class="lab"><span><i class="sw" style="background:var(--txt)"></i><span data-i="text">Text</span></span>
+        <span class="seg" id="seg" role="radiogroup" data-iaria="caseAria">
           <button role="radio" data-c="lower">abc</button><button role="radio" data-c="title">Abc</button><button role="radio" data-c="upper">ABC</button>
         </span>
       </div>
-      <div class="tape txt" id="decOut" aria-live="polite" data-ph="Decoded text appears here."></div>
-      <div class="warn" id="decWarn"></div>
+      <div class="tape txt" id="decOut" aria-live="polite"></div>
+      <div class="msg warn" id="decWarn"></div>
+      <div class="msg info" id="decInfo"></div>
       <div class="row">
-        <button id="decCopy" class="pri">Copy</button>
-        <button id="decShare" style="display:none">Share</button>
-        <span class="grow"></span>
-        <button id="decTo">Open in Encode</button>
+        <button id="decCopy" class="pri grow"><svg class="ic" data-ic="copy"></svg><span data-i="copy">Copy</span></button>
+        <button id="decShare" class="ib" data-iaria="share" style="display:none"><svg class="ic" data-ic="share"></svg></button>
+        <button id="decSave" class="ib" data-iaria="saveTxt"><svg class="ic" data-ic="file"></svg></button>
+        <button id="decFav" class="ib" data-iaria="fav" aria-pressed="false"><svg class="ic" data-ic="star"></svg></button>
       </div>
+      <div class="row"><button id="decTo" class="block"><svg class="ic" data-ic="swap"></svg><span data-i="openEnc">Open in Encode</span></button></div>
     </section>
 
     <!-- Key -->
-    <section class="page" id="key" aria-label="Code key">
-      <div class="lab"><span>Code key</span><small>letter = code</small></div>
+    <section class="page" id="key" aria-labelledby="navKey">
+      <h2 class="title" data-i="keyTitle">Code key</h2>
+      <p class="sub" data-i="keySub">Tap a tile to copy its code.</p>
+      <div class="sbox"><svg class="ic" data-ic="search"></svg><input id="keyQ" type="search" data-iph="keySearch" data-iaria="keySearch" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
       <div class="keygrid" id="keyGrid"></div>
-      <p class="note">Each letter has its own code. Codes are written with a space between them, and a space between words is code 34. Example: <b id="exIn"></b> becomes <b id="exOut"></b>.</p>
-      <p class="note">Digits and square brackets are written inside brackets, like <b>[5]</b>, so they can never be mistaken for a code. Other symbols stay as they are, and a new line stays a new line.</p>
-      <div class="row"><button id="keyCopy" class="pri">Copy key</button></div>
+      <div class="empty-box" id="keyNone" hidden><svg class="ic" data-ic="search"></svg><b data-i="keyNoneT">No match</b><span data-i="keyNoneD">Try a letter from A to Z or a code like 00.</span></div>
+      <div class="row"><button id="keyCopy" class="pri block"><svg class="ic" data-ic="copy"></svg><span data-i="copyKey">Copy full key</span></button></div>
+      <p class="note"><span data-i="keyN1">Each letter has its own code. Codes are written with a space between them, and a space between words is code 34.</span> <span data-i="keyEx">Example:</span> <b id="exIn"></b> &rarr; <b id="exOut"></b></p>
+      <p class="note" data-i="keyN2">Digits and square brackets are written inside brackets, like [5], so they can never be mistaken for a code. Other symbols stay as they are, and a new line stays a new line.</p>
+    </section>
+
+    <!-- History -->
+    <section class="page" id="hist" aria-labelledby="navHist">
+      <h2 class="title" data-i="histTitle">History</h2>
+      <p class="sub" data-i="histSub">Saved on this device only.</p>
+      <div class="seg full" id="histSeg" role="radiogroup" data-iaria="histTitle">
+        <button role="radio" data-f="all"></button><button role="radio" data-f="fav"></button>
+      </div>
+      <ul class="hl" id="histList"></ul>
+      <div class="empty-box" id="histEmpty" hidden></div>
+      <div class="row" id="histFoot">
+        <button id="histExport" class="grow"><svg class="ic" data-ic="file"></svg><span data-i="exportAll">Export as TXT</span></button>
+        <button id="histClear" class="danger"><svg class="ic" data-ic="trash"></svg><span id="histClearL"></span></button>
+      </div>
     </section>
 
     <!-- Settings -->
-    <section class="page" id="set" aria-label="Settings">
-      <div class="lab"><span>Settings</span></div>
+    <section class="page" id="set" aria-labelledby="navSet">
+      <h2 class="title" data-i="setTitle">Settings</h2>
 
       <div class="card">
-        <h2>Appearance</h2>
-        <div class="set"><div><div class="n">Theme</div><div class="d">Follow the phone or choose one</div></div>
-          <span class="seg" data-k="theme" role="radiogroup" aria-label="Theme"><button role="radio" data-v="system">Auto</button><button role="radio" data-v="dark">Dark</button><button role="radio" data-v="light">Light</button></span></div>
-        <div class="set"><div><div class="n">Text size</div></div>
-          <span class="seg" data-k="size" role="radiogroup" aria-label="Text size"><button role="radio" data-v="s">S</button><button role="radio" data-v="m">M</button><button role="radio" data-v="l">L</button></span></div>
+        <h2 data-i="secApp">Appearance</h2>
+        <div class="set"><div><div class="n" data-i="theme">Theme</div><div class="d" data-i="themeD">Follow the phone or choose one</div></div>
+          <span class="seg" data-k="theme" role="radiogroup" data-iaria="theme"><button role="radio" data-v="system" data-i="auto">Auto</button><button role="radio" data-v="dark" data-i="dark">Dark</button><button role="radio" data-v="light" data-i="light">Light</button></span></div>
+        <div class="set"><div><div class="n" data-i="size">Text size</div><div class="d" data-i="sizeD">Makes text smaller or larger</div></div>
+          <span class="seg" data-k="size" role="radiogroup" data-iaria="size"><button role="radio" data-v="s">S</button><button role="radio" data-v="m">M</button><button role="radio" data-v="l">L</button></span></div>
       </div>
 
       <div class="card">
-        <h2>Encoding</h2>
-        <div class="set"><div><div class="n">Code format</div><div class="d">Spaced is the standard. Both decode the same.</div></div>
-          <span class="seg" data-k="format" role="radiogroup" aria-label="Code format"><button role="radio" data-v="spaced">Spaced</button><button role="radio" data-v="compact">Compact</button></span></div>
-        <div class="set"><div><div class="n">Output view</div><div class="d">Tiles show the letter under each code</div></div>
-          <span class="seg" data-k="view" role="radiogroup" aria-label="Output view"><button role="radio" data-v="tiles">Tiles</button><button role="radio" data-v="plain">Plain</button></span></div>
+        <h2 data-i="secLang">Language</h2>
+        <div class="set"><div><div class="n" data-i="appLang">App language</div><div class="d" data-i="appLangD">Changes the app only. The Zyph code never changes.</div></div>
+          <span class="seg" data-k="lang" role="radiogroup" data-iaria="appLang"><button role="radio" data-v="en">English</button><button role="radio" data-v="bn">বাংলা</button></span></div>
       </div>
 
       <div class="card">
-        <h2>Decoding</h2>
-        <div class="set"><div><div class="n">Default letter case</div></div>
-          <span class="seg" data-k="case" role="radiogroup" aria-label="Default letter case"><button role="radio" data-v="lower">abc</button><button role="radio" data-v="title">Abc</button><button role="radio" data-v="upper">ABC</button></span></div>
-        <div class="set"><div><div class="n">Warn about unknown codes</div><div class="d">Unknown codes always show as ?</div></div>
-          <button class="sw2" role="switch" data-k="warn" aria-label="Warn about unknown codes"></button></div>
+        <h2 data-i="secEnc">Encoding</h2>
+        <div class="set"><div><div class="n" data-i="format">Code format</div><div class="d" data-i="formatD">Spaced is the standard. Both decode the same.</div></div>
+          <span class="seg" data-k="format" role="radiogroup" data-iaria="format"><button role="radio" data-v="spaced" data-i="spaced">Spaced</button><button role="radio" data-v="compact" data-i="compact">Compact</button></span></div>
+        <div class="set"><div><div class="n" data-i="view">Output view</div><div class="d" data-i="viewD">Tiles show the letter under each code</div></div>
+          <span class="seg" data-k="view" role="radiogroup" data-iaria="view"><button role="radio" data-v="tiles" data-i="tiles">Tiles</button><button role="radio" data-v="plain" data-i="plain">Plain</button></span></div>
       </div>
 
       <div class="card">
-        <h2>Behavior</h2>
-        <div class="set"><div><div class="n">Haptic feedback</div><div class="d">Short vibration on copy</div></div>
-          <button class="sw2" role="switch" data-k="haptic" aria-label="Haptic feedback"></button></div>
-        <div class="set"><div><div class="n">Reopen on last tab</div></div>
-          <button class="sw2" role="switch" data-k="remTab" aria-label="Reopen on last tab"></button></div>
-        <div class="set"><div><div class="n">Keep my text</div><div class="d">Saves inputs on this device only</div></div>
-          <button class="sw2" role="switch" data-k="remText" aria-label="Keep my text"></button></div>
+        <h2 data-i="secDec">Decoding</h2>
+        <div class="set"><div><div class="n" data-i="defCase">Default letter case</div><div class="d" data-i="defCaseD">Used when you open Decode</div></div>
+          <span class="seg" data-k="case" role="radiogroup" data-iaria="defCase"><button role="radio" data-v="lower">abc</button><button role="radio" data-v="title">Abc</button><button role="radio" data-v="upper">ABC</button></span></div>
+        <div class="set"><div><div class="n" data-i="warnU">Warn about unknown codes</div><div class="d" data-i="warnUD">Unknown codes always show as ?</div></div>
+          <button class="sw2" role="switch" data-k="warn" data-iaria="warnU"></button></div>
       </div>
 
       <div class="card">
-        <h2>Data</h2>
-        <div class="set"><div><div class="n">Clear saved text</div></div><button class="danger" id="clrText">Clear</button></div>
-        <div class="set"><div><div class="n">Reset settings</div></div><button class="danger" id="rstSet">Reset</button></div>
+        <h2 data-i="secBeh">Behavior</h2>
+        <div class="set"><div><div class="n" data-i="haptic">Haptic feedback</div><div class="d" data-i="hapticD">Short vibration on copy</div></div>
+          <button class="sw2" role="switch" data-k="haptic" data-iaria="haptic"></button></div>
+        <div class="set"><div><div class="n" data-i="remTab">Reopen on last tab</div><div class="d" data-i="remTabD">Start where you left off</div></div>
+          <button class="sw2" role="switch" data-k="remTab" data-iaria="remTab"></button></div>
+        <div class="set"><div><div class="n" data-i="remText">Keep my text</div><div class="d" data-i="remTextD">Saves the two input boxes on this device only</div></div>
+          <button class="sw2" role="switch" data-k="remText" data-iaria="remText"></button></div>
+        <div class="set"><div><div class="n" data-i="histOn">Save history</div><div class="d" data-i="histOnD">Adds results to History when you copy, share or save them</div></div>
+          <button class="sw2" role="switch" data-k="histOn" data-iaria="histOn"></button></div>
+        <div class="set"><div><div class="n" data-i="histMax">History size</div><div class="d" data-i="histMaxD">Oldest entries go first. Favourites are never removed.</div></div>
+          <span class="seg" data-k="histMax" role="radiogroup" data-iaria="histMax"><button role="radio" data-v="50">50</button><button role="radio" data-v="100">100</button><button role="radio" data-v="200">200</button></span></div>
       </div>
 
       <div class="card">
-        <h2>About</h2>
+        <h2 data-i="secData">Data management</h2>
+        <div class="set"><div><div class="n" data-i="dExport">Export history</div><div class="d" data-i="dExportD">Save history and favourites as a TXT file</div></div><button id="dExport" class="danger" style="color:var(--tx)" data-i="export">Export</button></div>
+        <div class="set"><div><div class="n" data-i="dHist">Clear history</div><div class="d" data-i="dHistD">Favourites are kept</div></div><button class="danger" id="dHist" data-i="clear">Clear</button></div>
+        <div class="set"><div><div class="n" data-i="dFav">Clear favourites</div><div class="d" data-i="dFavD">Removes every starred item</div></div><button class="danger" id="dFav" data-i="clear">Clear</button></div>
+        <div class="set"><div><div class="n" data-i="dText">Clear saved text</div><div class="d" data-i="dTextD">Empties both input boxes</div></div><button class="danger" id="dText" data-i="clear">Clear</button></div>
+        <div class="set"><div><div class="n" data-i="dReset">Reset settings</div><div class="d" data-i="dResetD">History and favourites stay</div></div><button class="danger" id="dReset" data-i="reset">Reset</button></div>
+        <div class="set"><div><div class="n" data-i="dAll">Delete all app data</div><div class="d" data-i="dAllD">History, favourites, text and settings</div></div><button class="danger" id="dAll" data-i="delete">Delete</button></div>
+      </div>
+
+      <div class="card" id="about">
+        <h2 data-i="secAbout">About Zyph</h2>
         <div class="about">
           <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><rect x="6" y="6" width="96" height="96" rx="18" fill="#6B0F1A" stroke="#fff" stroke-opacity=".22"/><g fill="#fff"><circle cx="76" cy="54" r="3.6"/><circle cx="69.56" cy="69.56" r="2.4"/><circle cx="54" cy="76" r="3.6"/><circle cx="38.44" cy="69.56" r="2.4"/><circle cx="32" cy="54" r="3.6"/><circle cx="38.44" cy="38.44" r="2.4"/><circle cx="54" cy="32" r="3.6"/><circle cx="69.56" cy="38.44" r="2.4"/><path d="M54 39L69 54L54 69L39 54Z"/></g><path fill="#6B0F1A" d="M54 47L61 54L54 61L47 54Z"/></svg>
-          <div><p><b>Zyph Language</b></p><p class="v" id="ver"></p>
-          <p class="v">Developer: <a class="lnk" href="https://isaeedx.vercel.app" data-ext>Abu Saeed</a></p>
-          <p class="v">Website: <a class="lnk" href="https://zyphl.vercel.app/" data-ext>zyphl.vercel.app</a></p></div>
+          <div><p><b>Zyph Language</b></p><p class="v" id="ver"></p><p class="v" data-i="devBy">Developed by Abu Saeed Md. Abdullah</p></div>
         </div>
-        <p class="fine">Works fully offline. No internet, no accounts, no tracking, no AI. Zyph is an encoding for fun and light privacy, not encryption: do not use it to protect secrets.</p>
+        <p class="about-d" data-i="aboutD">A small hidden code language for Banglish and English. Every letter becomes a two-digit code. Works fully offline.</p>
+        <a class="lk" href="https://zyphl.vercel.app/" data-ext><svg class="ic" data-ic="globe"></svg><span class="tx"><b data-i="lkSite">Official website</b><span>zyphl.vercel.app</span></span><svg class="ic" data-ic="ext"></svg></a>
+        <a class="lk" href="https://github.com/abusaeed0389/Zyph_Language" data-ext><svg class="ic" data-ic="code"></svg><span class="tx"><b data-i="lkRepo">GitHub repository</b><span>github.com/abusaeed0389/Zyph_Language</span></span><svg class="ic" data-ic="ext"></svg></a>
+        <a class="lk" href="https://github.com/abusaeed0389/Zyph_Language/releases/tag/latest-apk" data-ext><svg class="ic" data-ic="down"></svg><span class="tx"><b data-i="lkApk">Latest APK</b><span>GitHub Releases</span></span><svg class="ic" data-ic="ext"></svg></a>
+        <a class="lk" href="https://isaeedx.vercel.app/" data-ext><svg class="ic" data-ic="user"></svg><span class="tx"><b data-i="lkDev">Developer portfolio</b><span>isaeedx.vercel.app</span></span><svg class="ic" data-ic="ext"></svg></a>
+        <a class="lk" href="https://github.com/abusaeed0389/Zyph_Language/issues/new" data-ext><svg class="ic" data-ic="bug"></svg><span class="tx"><b data-i="lkBug">Report a bug or send feedback</b><span>GitHub Issues</span></span><svg class="ic" data-ic="ext"></svg></a>
+        <button class="lk" id="shareApp"><svg class="ic" data-ic="share"></svg><span class="tx"><b data-i="lkShare">Share Zyph</b><span data-i="lkShareD">Send the website and APK link</span></span><svg class="ic" data-ic="chev"></svg></button>
+        <button class="lk" id="privacy"><svg class="ic" data-ic="shield"></svg><span class="tx"><b data-i="lkPriv">Privacy policy</b><span data-i="lkPrivD">No data leaves your phone</span></span><svg class="ic" data-ic="chev"></svg></button>
+        <p class="fine" data-i="fine">Works fully offline. No internet permission, no accounts, no tracking, no AI. Zyph is an encoding for fun and light privacy, not encryption: do not use it to protect secrets.</p>
       </div>
     </section>
   </main>
 
   <nav aria-label="Sections">
-    <button data-p="enc" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Encode</button>
-    <button data-p="dec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>Decode</button>
-    <button data-p="key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>Key</button>
-    <button data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+    <button data-p="enc" id="navEnc" aria-current="page"><svg class="ic" data-ic="lock"></svg><span data-i="nEnc">Encode</span></button>
+    <button data-p="dec" id="navDec"><svg class="ic" data-ic="unlock"></svg><span data-i="nDec">Decode</span></button>
+    <button data-p="key" id="navKey"><svg class="ic" data-ic="key"></svg><span data-i="nKey">Key</span></button>
+    <button data-p="hist" id="navHist"><svg class="ic" data-ic="hist"></svg><span data-i="nHist">History</span></button>
+    <button data-p="set" id="navSet"><svg class="ic" data-ic="sliders"></svg><span data-i="nSet">Settings</span></button>
   </nav>
+</div>
+
+<div id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastB" hidden></button></div>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+    <h2 id="sheetT"></h2>
+    <div class="sheet-body" id="sheetB"></div>
+    <div class="sheet-act" id="sheetA"></div>
+  </div>
 </div>
 
 <script>
@@ -338,26 +478,222 @@ var Zyph = (function () {
 <script>
 (function () {
 'use strict';
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.1.0';
+var URLS = {
+  site: 'https://zyphl.vercel.app/',
+  repo: 'https://github.com/abusaeed0389/Zyph_Language',
+  apk: 'https://github.com/abusaeed0389/Zyph_Language/releases/tag/latest-apk',
+  dev: 'https://isaeedx.vercel.app/',
+  privacy: 'https://zyphl.vercel.app/privacy.html'
+};
 function $(id) { return document.getElementById(id); }
 function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 var bridge = window.Android && typeof window.Android.copy === 'function' ? window.Android : null;
 
 /* ---------- storage ---------- */
-function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function store(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function drop(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function sstore(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+function sload(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
 
-var DEFAULTS = { theme: 'system', size: 'm', format: 'spaced', view: 'tiles', 'case': 'lower',
-                 warn: true, haptic: true, remTab: true, remText: false };
+/* ---------- translations (the Zyph code itself is never translated) ---------- */
+var EN = {
+  tag: 'Hidden code language', nEnc: 'Encode', nDec: 'Decode', nKey: 'Key', nHist: 'History', nSet: 'Settings',
+  encLabel: 'Banglish / English', zcode: 'Zyph code', live: 'live', text: 'Text',
+  encPh: 'Type here, for example: ami valo achi', decPh: 'Paste code here, for example: 16 88 27 27 28',
+  encAria: 'Text to encode', decAria: 'Code to decode', caseAria: 'Letter case',
+  paste: 'Paste', clear: 'Clear', copy: 'Copy', copied: 'Copied', share: 'Share', saveTxt: 'Save as TXT file', fav: 'Favourite',
+  openDec: 'Open in Decode', openEnc: 'Open in Encode',
+  char1: '{0} character', chars: '{0} characters',
+  encEmptyT: 'Your code appears here', encEmptyD: 'Start typing above to see it live.',
+  decEmptyT: 'Decoded text appears here', decEmptyD: 'Paste or type a Zyph code above.',
+  unk1: 'Unknown code: {0}. Shown as ?', unkN: 'Unknown codes: {0}. Shown as ?', unkDigit: 'Write a digit inside brackets, like [5].',
+  plainHint: 'Letters in the input stay as they are. Did you mean to use Encode?',
+  keyTitle: 'Code key', keySub: 'Tap a tile to copy its code.', keySearch: 'Search a letter or code',
+  keyNoneT: 'No match', keyNoneD: 'Try a letter from A to Z or a code like 00.', copyKey: 'Copy full key', space: 'space',
+  keyN1: 'Each letter has its own code. Codes are written with a space between them, and a space between words is code 34.', keyEx: 'Example:',
+  keyN2: 'Digits and square brackets are written inside brackets, like [5], so they can never be mistaken for a code. Other symbols stay as they are, and a new line stays a new line.',
+  histTitle: 'History', histSub: 'Saved on this device only.', hAll: 'History', hFav: 'Favourites',
+  hEnc: 'Encode', hDec: 'Decode', exportAll: 'Export as TXT', clearHist: 'Clear history', clearFav: 'Clear favourites',
+  hEmptyT: 'Nothing here yet', hEmptyD: 'Results you copy, share or save show up here.',
+  hFavEmptyT: 'No favourites yet', hFavEmptyD: 'Tap the star next to a result to keep it here.',
+  hOffT: 'History is off', hOffD: 'Turn on Save history in Settings to keep results here.', goEnc: 'Go to Encode',
+  open: 'Open in editor', del: 'Delete', unfav: 'Remove from favourites',
+  setTitle: 'Settings', secApp: 'Appearance', secLang: 'Language', secEnc: 'Encoding', secDec: 'Decoding', secBeh: 'Behavior', secData: 'Data management', secAbout: 'About Zyph',
+  theme: 'Theme', themeD: 'Follow the phone or choose one', auto: 'Auto', dark: 'Dark', light: 'Light',
+  size: 'Text size', sizeD: 'Makes text smaller or larger',
+  appLang: 'App language', appLangD: 'Changes the app only. The Zyph code never changes.',
+  format: 'Code format', formatD: 'Spaced is the standard. Both decode the same.', spaced: 'Spaced', compact: 'Compact',
+  view: 'Output view', viewD: 'Tiles show the letter under each code', tiles: 'Tiles', plain: 'Plain',
+  defCase: 'Default letter case', defCaseD: 'Used when you open Decode', warnU: 'Warn about unknown codes', warnUD: 'Unknown codes always show as ?',
+  haptic: 'Haptic feedback', hapticD: 'Short vibration on copy', remTab: 'Reopen on last tab', remTabD: 'Start where you left off',
+  remText: 'Keep my text', remTextD: 'Saves the two input boxes on this device only',
+  histOn: 'Save history', histOnD: 'Adds results to History when you copy, share or save them',
+  histMax: 'History size', histMaxD: 'Oldest entries go first. Favourites are never removed.',
+  dExport: 'Export history', dExportD: 'Save history and favourites as a TXT file', export: 'Export',
+  dHist: 'Clear history', dHistD: 'Favourites are kept', dFav: 'Clear favourites', dFavD: 'Removes every starred item',
+  dText: 'Clear saved text', dTextD: 'Empties both input boxes', dReset: 'Reset settings', dResetD: 'History and favourites stay', reset: 'Reset',
+  dAll: 'Delete all app data', dAllD: 'History, favourites, text and settings', 'delete': 'Delete',
+  verLabel: 'App {0} \u00b7 Language spec v{1}', devBy: 'Developed by Abu Saeed Md. Abdullah',
+  aboutD: 'A small hidden code language for Banglish and English. Every letter becomes a two-digit code. Works fully offline.',
+  lkSite: 'Official website', lkRepo: 'GitHub repository', lkApk: 'Latest APK', lkDev: 'Developer portfolio', lkBug: 'Report a bug or send feedback',
+  lkShare: 'Share Zyph', lkShareD: 'Send the website and APK link', lkPriv: 'Privacy policy', lkPrivD: 'No data leaves your phone',
+  fine: 'Works fully offline. No internet permission, no accounts, no tracking, no AI. Zyph is an encoding for fun and light privacy, not encryption: do not use it to protect secrets.',
+  shareText: 'Zyph Language: a hidden code language for Banglish and English. Works offline.\nWebsite: {0}\nAPK: {1}',
+  nothingCopy: 'Nothing to copy yet', copyFail: 'Could not copy', copiedCode: 'Copied {0} ({1})', pasteEmpty: 'Clipboard is empty', pasteBlocked: 'Paste was blocked by the browser',
+  cleared: 'Cleared', undo: 'Undo', addedFav: 'Added to favourites', removedFav: 'Removed from favourites', deleted: 'Deleted',
+  fileSaved: 'File saved', fileFail: 'Could not save the file', nothingExport: 'Nothing to export yet', storageFull: 'Storage is full. Clear some history.',
+  textCleared: 'Saved text cleared', settingsReset: 'Settings reset', allDeleted: 'All app data deleted', histCleared: 'History cleared', favCleared: 'Favourites cleared',
+  cancel: 'Cancel', close: 'Close',
+  cHistT: 'Clear history?', cHistB: 'This removes {0} saved results. Favourites are kept. This cannot be undone.',
+  cFavT: 'Clear favourites?', cFavB: 'This removes {0} favourites for good. This cannot be undone.',
+  cTextT: 'Clear saved text?', cTextB: 'Both input boxes will be emptied.',
+  cResetT: 'Reset settings?', cResetB: 'All settings go back to their defaults. History and favourites stay.',
+  cAllT: 'Delete all app data?', cAllB: 'History, favourites, saved text and settings will be removed from this device. This cannot be undone.',
+  privT: 'Privacy policy', privWeb: 'Open on website', exportTitle: 'Zyph Language export', exportedOn: 'Exported', entries: 'Entries', inLabel: 'Text', codeLabel: 'Code', starred: 'Favourite'
+};
+var BN = {
+  tag: 'গোপন কোড ভাষা', nEnc: 'এনকোড', nDec: 'ডিকোড', nKey: 'টেবিল', nHist: 'ইতিহাস', nSet: 'সেটিংস',
+  encLabel: 'বাংলিশ / ইংরেজি', zcode: 'Zyph কোড', live: 'লাইভ', text: 'লেখা',
+  encPh: 'এখানে লিখুন, যেমন: ami valo achi', decPh: 'এখানে কোড দিন, যেমন: 16 88 27 27 28',
+  encAria: 'এনকোড করার লেখা', decAria: 'ডিকোড করার কোড', caseAria: 'অক্ষরের ধরন',
+  paste: 'পেস্ট', clear: 'মুছুন', copy: 'কপি', copied: 'কপি হয়েছে', share: 'শেয়ার', saveTxt: 'TXT ফাইল হিসেবে সংরক্ষণ', fav: 'প্রিয়',
+  openDec: 'ডিকোডে খুলুন', openEnc: 'এনকোডে খুলুন',
+  char1: '{0}টি অক্ষর', chars: '{0}টি অক্ষর',
+  encEmptyT: 'আপনার কোড এখানে দেখা যাবে', encEmptyD: 'উপরে লিখতে শুরু করলেই এখানে কোড তৈরি হবে।',
+  decEmptyT: 'ডিকোড করা লেখা এখানে আসবে', decEmptyD: 'উপরে একটি Zyph কোড পেস্ট করুন বা লিখুন।',
+  unk1: 'অজানা কোড: {0}। এটি ? হিসেবে দেখানো হয়েছে।', unkN: 'অজানা কোড: {0}। এগুলো ? হিসেবে দেখানো হয়েছে।', unkDigit: 'একক অঙ্ক বন্ধনীর ভেতরে লিখুন, যেমন [5]।',
+  plainHint: 'ইনপুটের অক্ষর যেমন আছে তেমনই থাকে। আপনি কি এনকোড ব্যবহার করতে চেয়েছিলেন?',
+  keyTitle: 'কোড টেবিল', keySub: 'কোড কপি করতে যেকোনো ঘরে ট্যাপ করুন।', keySearch: 'অক্ষর বা কোড খুঁজুন',
+  keyNoneT: 'কিছু পাওয়া যায়নি', keyNoneD: 'A থেকে Z-এর কোনো অক্ষর বা 00-এর মতো কোড লিখে দেখুন।', copyKey: 'পুরো টেবিল কপি করুন', space: 'স্পেস',
+  keyN1: 'প্রতিটি অক্ষরের নিজস্ব কোড আছে। কোডগুলোর মাঝখানে একটি ফাঁকা জায়গা থাকে, আর শব্দের মাঝের ফাঁকা জায়গার কোড 34।', keyEx: 'উদাহরণ:',
+  keyN2: 'সংখ্যা ও চৌকো বন্ধনী লেখা হয় বন্ধনীর ভেতরে, যেমন [5], যাতে কোডের সঙ্গে গুলিয়ে না যায়। অন্য চিহ্ন যেমন আছে তেমনই থাকে এবং নতুন লাইন নতুন লাইনই থাকে।',
+  histTitle: 'ইতিহাস', histSub: 'শুধু এই ডিভাইসে সংরক্ষিত।', hAll: 'ইতিহাস', hFav: 'প্রিয়',
+  hEnc: 'এনকোড', hDec: 'ডিকোড', exportAll: 'TXT হিসেবে এক্সপোর্ট', clearHist: 'ইতিহাস মুছুন', clearFav: 'প্রিয় মুছুন',
+  hEmptyT: 'এখনো কিছু নেই', hEmptyD: 'কপি, শেয়ার বা সংরক্ষণ করা ফলাফল এখানে জমা হবে।',
+  hFavEmptyT: 'এখনো কোনো প্রিয় নেই', hFavEmptyD: 'ফলাফলের পাশের তারা চিহ্নে ট্যাপ করলে সেটি এখানে থাকবে।',
+  hOffT: 'ইতিহাস বন্ধ আছে', hOffD: 'ফলাফল এখানে রাখতে সেটিংস থেকে ইতিহাস সংরক্ষণ চালু করুন।', goEnc: 'এনকোডে যান',
+  open: 'এডিটরে খুলুন', del: 'মুছুন', unfav: 'প্রিয় থেকে সরান',
+  setTitle: 'সেটিংস', secApp: 'চেহারা', secLang: 'ভাষা', secEnc: 'এনকোডিং', secDec: 'ডিকোডিং', secBeh: 'আচরণ', secData: 'ডেটা ব্যবস্থাপনা', secAbout: 'Zyph সম্পর্কে',
+  theme: 'থিম', themeD: 'ফোনের সঙ্গে মেলান বা একটি বেছে নিন', auto: 'অটো', dark: 'ডার্ক', light: 'লাইট',
+  size: 'লেখার আকার', sizeD: 'লেখা ছোট বা বড় করে',
+  appLang: 'অ্যাপের ভাষা', appLangD: 'শুধু অ্যাপের ভাষা বদলায়। Zyph কোড কখনো বদলায় না।',
+  format: 'কোডের ধরন', formatD: 'ফাঁকা জায়গাসহ হলো স্ট্যান্ডার্ড। দুটোই একইভাবে ডিকোড হয়।', spaced: 'ফাঁকাসহ', compact: 'ঘন',
+  view: 'আউটপুট দেখার ধরন', viewD: 'টাইলে প্রতিটি কোডের নিচে অক্ষর দেখায়', tiles: 'টাইল', plain: 'সাধারণ',
+  defCase: 'ডিফল্ট অক্ষরের ধরন', defCaseD: 'ডিকোড খুললে এটি ব্যবহার হবে', warnU: 'অজানা কোডের সতর্কতা', warnUD: 'অজানা কোড সবসময় ? হিসেবে দেখায়',
+  haptic: 'হ্যাপটিক ফিডব্যাক', hapticD: 'কপি করলে ছোট কম্পন', remTab: 'শেষ ট্যাবে খুলুন', remTabD: 'যেখানে ছেড়েছিলেন সেখান থেকে শুরু',
+  remText: 'আমার লেখা রাখুন', remTextD: 'দুটি ইনপুট বক্স শুধু এই ডিভাইসে সংরক্ষণ করে',
+  histOn: 'ইতিহাস সংরক্ষণ', histOnD: 'কপি, শেয়ার বা সংরক্ষণ করলে ফলাফল ইতিহাসে যোগ হয়',
+  histMax: 'ইতিহাসের সীমা', histMaxD: 'সবচেয়ে পুরোনোগুলো আগে মুছে যায়। প্রিয়গুলো কখনো মোছা হয় না।',
+  dExport: 'ইতিহাস এক্সপোর্ট', dExportD: 'ইতিহাস ও প্রিয় TXT ফাইলে সংরক্ষণ করুন', export: 'এক্সপোর্ট',
+  dHist: 'ইতিহাস মুছুন', dHistD: 'প্রিয়গুলো থেকে যাবে', dFav: 'প্রিয় মুছুন', dFavD: 'তারা দেওয়া সবকিছু সরিয়ে দেয়',
+  dText: 'সংরক্ষিত লেখা মুছুন', dTextD: 'দুটি ইনপুট বক্স খালি করে', dReset: 'সেটিংস রিসেট', dResetD: 'ইতিহাস ও প্রিয় থেকে যাবে', reset: 'রিসেট',
+  dAll: 'অ্যাপের সব ডেটা মুছুন', dAllD: 'ইতিহাস, প্রিয়, লেখা ও সেটিংস', 'delete': 'মুছুন',
+  verLabel: 'অ্যাপ {0} \u00b7 ভাষার স্পেক v{1}', devBy: 'ডেভেলপার: আবু সাঈদ মো. আবদুল্লাহ',
+  aboutD: 'বাংলিশ ও ইংরেজির জন্য একটি ছোট গোপন কোড ভাষা। প্রতিটি অক্ষর হয়ে যায় দুই অঙ্কের কোড। পুরোপুরি অফলাইনে চলে।',
+  lkSite: 'অফিসিয়াল ওয়েবসাইট', lkRepo: 'GitHub রিপজিটরি', lkApk: 'সর্বশেষ APK', lkDev: 'ডেভেলপারের পোর্টফোলিও', lkBug: 'বাগ জানান বা মতামত দিন',
+  lkShare: 'Zyph শেয়ার করুন', lkShareD: 'ওয়েবসাইট ও APK লিংক পাঠান', lkPriv: 'গোপনীয়তা নীতি', lkPrivD: 'কোনো ডেটা আপনার ফোনের বাইরে যায় না',
+  fine: 'পুরোপুরি অফলাইনে চলে। ইন্টারনেট অনুমতি নেই, অ্যাকাউন্ট নেই, ট্র্যাকিং নেই, এআই নেই। Zyph মজা ও হালকা গোপনীয়তার জন্য একটি এনকোডিং, এনক্রিপশন নয়। গোপন তথ্য রক্ষায় এটি ব্যবহার করবেন না।',
+  shareText: 'Zyph Language: বাংলিশ ও ইংরেজির জন্য একটি গোপন কোড ভাষা। অফলাইনে চলে।\nওয়েবসাইট: {0}\nAPK: {1}',
+  nothingCopy: 'কপি করার মতো কিছু নেই', copyFail: 'কপি করা যায়নি', copiedCode: '{0} ({1}) কপি হয়েছে', pasteEmpty: 'ক্লিপবোর্ড খালি', pasteBlocked: 'ব্রাউজার পেস্ট আটকে দিয়েছে',
+  cleared: 'মুছে ফেলা হয়েছে', undo: 'ফিরিয়ে আনুন', addedFav: 'প্রিয়তে যোগ হয়েছে', removedFav: 'প্রিয় থেকে সরানো হয়েছে', deleted: 'মুছে ফেলা হয়েছে',
+  fileSaved: 'ফাইল সংরক্ষিত হয়েছে', fileFail: 'ফাইল সংরক্ষণ করা যায়নি', nothingExport: 'এক্সপোর্ট করার মতো কিছু নেই', storageFull: 'জায়গা ভরে গেছে। কিছু ইতিহাস মুছে ফেলুন।',
+  textCleared: 'সংরক্ষিত লেখা মোছা হয়েছে', settingsReset: 'সেটিংস রিসেট হয়েছে', allDeleted: 'অ্যাপের সব ডেটা মোছা হয়েছে', histCleared: 'ইতিহাস মোছা হয়েছে', favCleared: 'প্রিয় মোছা হয়েছে',
+  cancel: 'বাতিল', close: 'বন্ধ করুন',
+  cHistT: 'ইতিহাস মুছবেন?', cHistB: '{0}টি সংরক্ষিত ফলাফল মুছে যাবে। প্রিয়গুলো থেকে যাবে। এটি ফেরানো যাবে না।',
+  cFavT: 'প্রিয় মুছবেন?', cFavB: '{0}টি প্রিয় চিরতরে মুছে যাবে। এটি ফেরানো যাবে না।',
+  cTextT: 'সংরক্ষিত লেখা মুছবেন?', cTextB: 'দুটি ইনপুট বক্সই খালি হয়ে যাবে।',
+  cResetT: 'সেটিংস রিসেট করবেন?', cResetB: 'সব সেটিংস ডিফল্টে ফিরে যাবে। ইতিহাস ও প্রিয় থেকে যাবে।',
+  cAllT: 'অ্যাপের সব ডেটা মুছবেন?', cAllB: 'ইতিহাস, প্রিয়, সংরক্ষিত লেখা ও সেটিংস এই ডিভাইস থেকে মুছে যাবে। এটি ফেরানো যাবে না।',
+  privT: 'গোপনীয়তা নীতি', privWeb: 'ওয়েবসাইটে খুলুন', exportTitle: 'Zyph Language এক্সপোর্ট', exportedOn: 'এক্সপোর্টের সময়', entries: 'এন্ট্রি', inLabel: 'লেখা', codeLabel: 'কোড', starred: 'প্রিয়'
+};
+var PRIV = {
+  en: [
+    ['What Zyph does', 'Zyph converts text to numeric codes and back. All of this happens on your phone or in your browser. Nothing is sent to a server.'],
+    ['Data we collect', 'None. Zyph has no accounts, no analytics, no advertising, no crash reporting and no trackers. We do not know who uses it or what they type.'],
+    ['Network access', 'The Android app does not request the INTERNET permission, so it cannot send data anywhere. Links in the app open in your own browser, and the policy of that website applies there.'],
+    ['What is stored on your device', 'Your settings and, only if you turn them on, your last text, your history and your favourites. They live in the app\u2019s private storage and are not backed up. You can clear each of them in Settings, and uninstalling the app removes them.'],
+    ['Files and clipboard', 'Zyph reads the clipboard only when you tap Paste. A TXT file is written only when you choose Export or Save as TXT, and you decide where it goes.'],
+    ['Encoding is not encryption', 'Zyph is an encoding for fun and light privacy. Anyone who knows the table can read it, so never use it to protect secrets.'],
+    ['Contact', 'Send questions or concerns through GitHub Issues (see Report a bug in About Zyph). Changes to this policy are listed in the project changelog.']
+  ],
+  bn: [
+    ['Zyph কী করে', 'Zyph লেখাকে সংখ্যার কোডে রূপান্তর করে এবং আবার ফিরিয়ে আনে। এর সবকিছু আপনার ফোনে বা ব্রাউজারেই হয়। কোনো সার্ভারে কিছু পাঠানো হয় না।'],
+    ['আমরা কী তথ্য সংগ্রহ করি', 'কিছুই না। Zyph-এ অ্যাকাউন্ট, অ্যানালিটিক্স, বিজ্ঞাপন, ক্র্যাশ রিপোর্টিং বা ট্র্যাকার নেই। কে এটি ব্যবহার করছে বা কী লিখছে, আমরা তা জানি না।'],
+    ['নেটওয়ার্ক অ্যাক্সেস', 'অ্যান্ড্রয়েড অ্যাপ INTERNET অনুমতি চায় না, তাই কোথাও ডেটা পাঠাতে পারে না। অ্যাপের লিংক আপনার নিজের ব্রাউজারে খোলে এবং সেখানে ওই ওয়েবসাইটের নীতি প্রযোজ্য।'],
+    ['আপনার ডিভাইসে কী সংরক্ষিত থাকে', 'আপনার সেটিংস, আর আপনি চালু করলে শেষ লেখা, ইতিহাস ও প্রিয়। এগুলো অ্যাপের ব্যক্তিগত স্টোরেজে থাকে এবং ব্যাকআপ হয় না। সেটিংস থেকে প্রতিটি মুছতে পারেন, আর অ্যাপ আনইনস্টল করলেও সব মুছে যায়।'],
+    ['ফাইল ও ক্লিপবোর্ড', 'আপনি পেস্টে ট্যাপ করলেই Zyph ক্লিপবোর্ড পড়ে। এক্সপোর্ট বা TXT হিসেবে সংরক্ষণ বেছে নিলেই কেবল TXT ফাইল লেখা হয়, আর কোথায় রাখবেন তা আপনি ঠিক করেন।'],
+    ['এনকোডিং মানেই এনক্রিপশন নয়', 'Zyph মজা ও হালকা গোপনীয়তার জন্য একটি এনকোডিং। টেবিল জানা যে-কেউ এটি পড়তে পারে, তাই গোপন তথ্য রক্ষায় কখনো এটি ব্যবহার করবেন না।'],
+    ['যোগাযোগ', 'প্রশ্ন বা উদ্বেগ GitHub Issues-এর মাধ্যমে জানান (Zyph সম্পর্কে অংশের বাগ জানান দেখুন)। এই নীতির পরিবর্তন প্রকল্পের চেঞ্জলগে লেখা থাকে।']
+  ]
+};
+
+var LANG = 'en';
+function t(k) {
+  var s = (LANG === 'bn' && BN[k] !== undefined) ? BN[k] : EN[k];
+  if (s === undefined) s = k;
+  for (var i = 1; i < arguments.length; i++) s = s.split('{' + (i - 1) + '}').join(arguments[i]);
+  return s;
+}
+function num(n) {
+  var s = String(n);
+  return LANG === 'bn' ? s.replace(/[0-9]/g, function (d) { return '\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF'.charAt(+d); }) : s;
+}
+function cnt(v) { var n = Array.from(v).length; return t(n === 1 ? 'char1' : 'chars', num(n)); }
+
+/* ---------- icons ---------- */
+var ICONS = {
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/>',
+  hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+  share: '<path d="M12 4v11M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+  down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/>',
+  swap: '<path d="M17 4l4 4-4 4M21 8H8M7 20l-4-4 4-4M3 16h13"/>',
+  paste: '<path d="M9 4h6v3H9zM7 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  ext: '<path d="M7 17L17 7M8 7h9v9"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  bug: '<path d="M9 9h6v7a3 3 0 0 1-6 0zM9 7a3 3 0 0 1 6 0M4 12h5M15 12h5M5 6l3 2M19 6l-3 2M5 19l3-2M19 19l-3-2"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  inbox: '<path d="M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1 2h4l1-2h5"/>'
+};
+function icon(name, cls) {
+  var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', 'ic' + (cls ? ' ' + cls : ''));
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = ICONS[name] || '';
+  return s;
+}
+$$('svg[data-ic]').forEach(function (s) { s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICONS[s.getAttribute('data-ic')] || ''; });
+
+/* ---------- settings ---------- */
+var DEFAULTS = { theme: 'system', size: 'm', lang: 'auto', format: 'spaced', view: 'tiles', 'case': 'lower',
+                 warn: true, haptic: true, remTab: true, remText: false, histOn: true, histMax: '100' };
 var S = {};
 function loadSettings() {
   var saved = {};
   try { saved = JSON.parse(load('zyph.settings') || '{}') || {}; } catch (e) {}
   S = {};
   Object.keys(DEFAULTS).forEach(function (k) { S[k] = saved.hasOwnProperty(k) ? saved[k] : DEFAULTS[k]; });
+  S.histMax = String(S.histMax);
 }
 function saveSettings() { store('zyph.settings', JSON.stringify(S)); }
+function pickLang() {
+  if (S.lang === 'en' || S.lang === 'bn') return S.lang;
+  var n = (navigator.language || '').toLowerCase();
+  return n.indexOf('bn') === 0 ? 'bn' : 'en';
+}
 
 /* ---------- theme ---------- */
 var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -377,13 +713,148 @@ function applyTheme() {
 if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (S.theme === 'system') applyTheme(); });
 window.__zyphSystemChanged = function () { if (S.theme === 'system') applyTheme(); };
 
-/* ---------- rendering ---------- */
-var outEnc = '', outDec = '', lastDec = null;
+/* ---------- toast and sheet ---------- */
+var toastTimer;
+function hideToast() { $('toast').classList.remove('on'); }
+function toast(msg, action, fn) {
+  $('toastT').textContent = msg;
+  var b = $('toastB');
+  if (action) { b.hidden = false; b.textContent = action; b.onclick = function () { hideToast(); if (fn) fn(); }; }
+  else { b.hidden = true; b.onclick = null; }
+  $('toast').classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, action ? 5000 : 2200);
+}
+var sheetOpen = false, lastFocus = null;
+function openSheet(title, bodyEl, buttons) {
+  lastFocus = document.activeElement;
+  $('sheetT').textContent = title;
+  var b = $('sheetB'); b.textContent = ''; b.appendChild(bodyEl);
+  var a = $('sheetA'); a.textContent = '';
+  buttons.forEach(function (d) {
+    var x = document.createElement('button');
+    x.textContent = d.label; if (d.cls) x.className = d.cls;
+    x.onclick = function () { closeSheet(); if (d.fn) d.fn(); };
+    a.appendChild(x);
+  });
+  $('sheetWrap').hidden = false; sheetOpen = true;
+  $('app').setAttribute('aria-hidden', 'true');
+  var f = a.querySelector('button'); if (f) f.focus();
+}
+function closeSheet() {
+  if (!sheetOpen) return;
+  $('sheetWrap').hidden = true; sheetOpen = false;
+  $('app').removeAttribute('aria-hidden');
+  try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch (e) {}
+}
+$('scrim').onclick = closeSheet;
+document.addEventListener('keydown', function (e) {
+  if (!sheetOpen) return;
+  if (e.key === 'Escape') { closeSheet(); return; }
+  if (e.key === 'Tab') {
+    var bs = $$('#sheetA button'); if (!bs.length) return;
+    var i = bs.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); bs[bs.length - 1].focus(); }
+    else if (!e.shiftKey && i === bs.length - 1) { e.preventDefault(); bs[0].focus(); }
+  }
+});
+function confirmBox(title, body, okLabel, onOk) {
+  var p = document.createElement('p'); p.textContent = body;
+  openSheet(title, p, [{ label: t('cancel') }, { label: okLabel, cls: 'pri', fn: onOk }]);
+}
 
+/* ---------- clipboard, share, files, links ---------- */
+function copyText(s) {
+  try { if (bridge) { bridge.copy(s); return true; } } catch (e) {}
+  try {
+    var a = document.createElement('textarea'); a.value = s; a.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(a); a.select();
+    var ok = document.execCommand('copy'); document.body.removeChild(a); return ok;
+  } catch (e) { return false; }
+}
+function buzz() { try { if (S.haptic && bridge && bridge.haptic) bridge.haptic(); else if (S.haptic && navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+function shareText(s) {
+  if (!s) return;
+  try { if (bridge && bridge.share) { bridge.share(s); return; } } catch (e) {}
+  if (navigator.share) navigator.share({ text: s }).catch(function () {});
+}
+function canShare() { return !!(bridge || navigator.share); }
+function openUrl(u) {
+  try { if (bridge && bridge.open) { bridge.open(u); return; } } catch (e) {}
+  window.open(u, '_blank', 'noopener');
+}
+function stamp() {
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+window.__zyphSaved = function (state) {
+  if (state === 'ok') toast(t('fileSaved')); else if (state === 'fail') toast(t('fileFail'));
+};
+function saveFile(name, text) {
+  if (bridge && typeof bridge.saveText === 'function') { try { bridge.saveText(name, text); return; } catch (e) { toast(t('fileFail')); return; } }
+  try {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast(t('fileSaved'));
+  } catch (e) { toast(t('fileFail')); }
+}
+$$('a[data-ext]').forEach(function (a) {
+  a.addEventListener('click', function (e) { e.preventDefault(); openUrl(a.href); });
+});
+
+/* ---------- history and favourites ---------- */
+var H = [], histF = 'all';
+function loadHist() {
+  try { H = JSON.parse(load('zyph.hist') || '[]') || []; } catch (e) { H = []; }
+  if (!Array.isArray(H)) H = [];
+  H = H.filter(function (e) { return e && (e.type === 'enc' || e.type === 'dec') && typeof e.input === 'string' && typeof e.output === 'string'; });
+}
+function saveHist() {
+  if (!store('zyph.hist', JSON.stringify(H))) { toast(t('storageFull')); return false; }
+  return true;
+}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function findEntry(type, input, output) {
+  for (var i = 0; i < H.length; i++) if (H[i].type === type && H[i].input === input && H[i].output === output) return H[i];
+  return null;
+}
+function trimHist() {
+  var max = parseInt(S.histMax, 10) || 100, n = 0, i;
+  for (i = 0; i < H.length; i++) if (!H[i].fav) n++;
+  for (i = H.length - 1; i >= 0 && n > max; i--) if (!H[i].fav) { H.splice(i, 1); n--; }
+}
+function inOf(type) { return type === 'enc' ? $('encIn').value : $('decIn').value; }
+function outOf(type) { return type === 'enc' ? outEnc : outDec; }
+/* Record the current result. Called only when the user copies, shares, saves, transfers or stars it. */
+function commit(type, fav) {
+  var inp = inOf(type), out = outOf(type);
+  if (!inp.trim() || !out) return null;
+  var e = findEntry(type, inp, out);
+  if (e) { H.splice(H.indexOf(e), 1); H.unshift(e); e.ts = Date.now(); if (fav !== undefined) e.fav = fav; }
+  else if (S.histOn || fav) { e = { id: newId(), type: type, input: inp, output: out, ts: Date.now(), fav: !!fav }; H.unshift(e); }
+  else return null;
+  trimHist(); saveHist(); starState(type);
+  return e;
+}
+function starState(type) {
+  var e = findEntry(type, inOf(type), outOf(type));
+  var b = $(type + 'Fav'), on = !!(e && e.fav);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', on ? t('unfav') : t('fav')); b.title = b.getAttribute('aria-label');
+}
+
+/* ---------- rendering ---------- */
+var outEnc = '', outDec = '', caseMode = 'lower', cur = 'enc';
+function emptyBox(el, ic, tk, dk) {
+  el.className = 'tape empty'; el.textContent = '';
+  el.appendChild(icon(ic));
+  var b = document.createElement('b'); b.textContent = t(tk); el.appendChild(b);
+  var s = document.createElement('span'); s.textContent = t(dk); el.appendChild(s);
+}
 function paint(el, toks, str) {
-  el.className = 'tape';
-  while (el.firstChild) el.removeChild(el.firstChild);
-  if (!toks.length) return;
+  el.className = 'tape'; el.textContent = '';
   if (S.view === 'plain' || toks.length > 700) { el.className = 'tape plain'; el.textContent = str; return; }
   var frag = document.createDocumentFragment();
   toks.forEach(function (k) {
@@ -392,143 +863,281 @@ function paint(el, toks, str) {
     else {
       n.className = 't';
       var b = document.createElement('b'); b.textContent = k.big; n.appendChild(b);
-      if (k.small) { var i = document.createElement('i'); i.textContent = k.small; n.appendChild(i); }
+      if (k.small) { var i = document.createElement('i'); i.textContent = k.small === 'space' ? t('space') : k.small; n.appendChild(i); }
     }
     frag.appendChild(n);
   });
   el.appendChild(frag);
 }
+function grow(ta) {
+  ta.style.height = 'auto';
+  var h = Math.min(ta.scrollHeight + 2, Math.round(window.innerHeight * 0.4));
+  ta.style.height = Math.max(h, 112) + 'px';
+}
+function draft(k, v) { sstore('zyph.s.' + k, v); if (S.remText) store('zyph.' + k + 'Text', v); }
 function updEnc() {
   var v = $('encIn').value, toks = Zyph.tokensEncode(v);
   outEnc = Zyph.joinEncoded(toks, S.format === 'compact');
-  paint($('encOut'), toks, outEnc);
-  $('encN').textContent = Array.from(v).length + ' characters';
-  if (S.remText) store('zyph.encText', v);
+  if (!toks.length) emptyBox($('encOut'), 'lock', 'encEmptyT', 'encEmptyD'); else paint($('encOut'), toks, outEnc);
+  $('encN').textContent = cnt(v);
+  draft('enc', v); grow($('encIn')); starState('enc');
 }
 function updDec() {
   var v = $('decIn').value, r = Zyph.tokensDecode(v, caseMode);
   outDec = Zyph.joinDecoded(r.toks);
-  var d = $('decOut'); d.className = 'tape txt'; d.textContent = outDec;
-  $('decN').textContent = Array.from(v).length + ' characters';
+  var d = $('decOut');
+  if (!outDec) emptyBox(d, 'unlock', 'decEmptyT', 'decEmptyD'); else { d.className = 'tape txt'; d.textContent = outDec; }
+  $('decN').textContent = cnt(v);
+  var bad = [], seen = {}, single = false;
+  r.toks.forEach(function (k) {
+    if (k.t === 'bad') { if (!seen[k.small]) { seen[k.small] = 1; bad.push(k.small); } if (k.small.length === 1) single = true; }
+  });
   var w = $('decWarn');
-  if (r.unmatched && S.warn) {
-    w.textContent = r.unmatched + (r.unmatched === 1 ? ' code does' : ' codes do') + ' not match any letter and show as ?.';
-    w.className = 'warn on';
-  } else w.className = 'warn';
-  if (S.remText) store('zyph.decText', v);
+  if (bad.length && S.warn) {
+    w.textContent = t(bad.length === 1 ? 'unk1' : 'unkN', bad.slice(0, 6).join(', ') + (bad.length > 6 ? ' \u2026' : '')) + (single ? ' ' + t('unkDigit') : '');
+    w.className = 'msg warn on';
+  } else w.className = 'msg warn';
+  var inf = $('decInfo');
+  if (/[A-Za-z]/.test(v)) { inf.textContent = t('plainHint'); inf.className = 'msg info on'; } else inf.className = 'msg info';
+  draft('dec', v); grow($('decIn')); starState('dec');
 }
-var caseMode = 'lower';
 function setCase(c) {
   caseMode = c;
   $$('#seg button').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-c') === c); });
   updDec();
 }
 
-/* ---------- clipboard / share / links ---------- */
-function copyText(t) {
-  try { if (bridge) { bridge.copy(t); return true; } } catch (e) {}
-  try {
-    var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(a); a.select();
-    var ok = document.execCommand('copy'); document.body.removeChild(a); return ok;
-  } catch (e) { return false; }
+/* ---------- actions ---------- */
+function flashNothing() { toast(t('nothingCopy')); }
+function actCopy(type) {
+  var o = outOf(type); if (!o) { flashNothing(); return; }
+  if (copyText(o)) { buzz(); commit(type); toast(t('copied')); } else toast(t('copyFail'));
 }
-function flash(b, txt) {
-  if (b._t) clearTimeout(b._t);
-  if (b._o === undefined || b._o === null) b._o = b.textContent;
-  b.textContent = txt;
-  b._t = setTimeout(function () { b.textContent = b._o; b._o = null; }, 1200);
+function actShare(type) { var o = outOf(type); if (!o) { flashNothing(); return; } commit(type); shareText(o); }
+function actSave(type) {
+  var o = outOf(type); if (!o) { flashNothing(); return; }
+  commit(type); saveFile('zyph-' + (type === 'enc' ? 'encoded' : 'decoded') + '-' + stamp() + '.txt', o);
 }
-function buzz() { try { if (S.haptic && bridge && bridge.haptic) bridge.haptic(); else if (S.haptic && navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
-function doCopy(btn, text) {
-  if (!text) { flash(btn, 'Nothing to copy'); return; }
-  var ok = copyText(text); if (ok) buzz();
-  flash(btn, ok ? 'Copied' : 'Copy failed');
+function actFav(type) {
+  var o = outOf(type); if (!o || !inOf(type).trim()) { flashNothing(); return; }
+  var e = findEntry(type, inOf(type), o);
+  if (e && e.fav) {
+    e.fav = false;
+    if (!S.histOn) H.splice(H.indexOf(e), 1);
+    saveHist(); starState(type); toast(t('removedFav'));
+  } else { commit(type, true); toast(t('addedFav')); }
+  buzz();
 }
 function doPaste(btn, ta, upd) {
-  var t = '';
-  try { if (bridge && bridge.paste) t = bridge.paste(); } catch (e) {}
-  if (t) { ta.value = t; upd(); return; }
+  var s = '';
+  try { if (bridge && bridge.paste) s = bridge.paste(); } catch (e) {}
+  if (s) { ta.value = s; upd(); return; }
   if (!bridge && navigator.clipboard && navigator.clipboard.readText) {
-    navigator.clipboard.readText().then(function (x) { if (x) { ta.value = x; upd(); } else flash(btn, 'Clipboard empty'); })
-      .catch(function () { flash(btn, 'Paste blocked'); });
+    navigator.clipboard.readText().then(function (x) { if (x) { ta.value = x; upd(); } else toast(t('pasteEmpty')); })
+      .catch(function () { toast(t('pasteBlocked')); });
     return;
   }
-  flash(btn, 'Clipboard empty');
+  toast(t('pasteEmpty'));
 }
-function doShare(text) {
-  if (!text) return;
-  try { if (bridge && bridge.share) { bridge.share(text); return; } } catch (e) {}
-  if (navigator.share) navigator.share({ text: text }).catch(function () {});
+function doClear(ta, upd) {
+  var old = ta.value;
+  if (!old) return;
+  ta.value = ''; upd(); ta.focus();
+  toast(t('cleared'), t('undo'), function () { ta.value = old; upd(); });
 }
-$$('a[data-ext]').forEach(function (a) {
-  a.addEventListener('click', function (e) {
-    e.preventDefault();
-    try { if (bridge && bridge.open) { bridge.open(a.href); return; } } catch (x) {}
-    window.open(a.href, '_blank', 'noopener');
-  });
-});
 
 /* ---------- navigation ---------- */
-var PAGES = ['enc', 'dec', 'key', 'set'];
+var PAGES = ['enc', 'dec', 'key', 'hist', 'set'];
 function show(p) {
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+  cur = p;
   PAGES.forEach(function (id) { $(id).className = 'page' + (id === p ? ' on' : ''); });
   $$('nav button').forEach(function (b) {
     if (b.getAttribute('data-p') === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   $('main').scrollTop = 0;
+  if (p === 'hist') renderHist();
   if (S.remTab) store('zyph.tab', p);
 }
+window.__zyphBack = function () {
+  if (sheetOpen) { closeSheet(); return true; }
+  if (cur !== 'enc') { show('enc'); return true; }
+  return false;
+};
 $$('nav button').forEach(function (b) { b.onclick = function () { show(b.getAttribute('data-p')); }; });
 
-/* ---------- main controls ---------- */
+/* ---------- Encode and Decode wiring ---------- */
 $('encIn').addEventListener('input', updEnc);
 $('decIn').addEventListener('input', updDec);
 $('encPaste').onclick = function () { doPaste(this, $('encIn'), updEnc); };
 $('decPaste').onclick = function () { doPaste(this, $('decIn'), updDec); };
-$('encClear').onclick = function () { $('encIn').value = ''; updEnc(); $('encIn').focus(); };
-$('decClear').onclick = function () { $('decIn').value = ''; updDec(); $('decIn').focus(); };
-$('encCopy').onclick = function () { doCopy(this, outEnc); };
-$('decCopy').onclick = function () { doCopy(this, outDec); };
-$('encShare').onclick = function () { doShare(outEnc); };
-$('decShare').onclick = function () { doShare(outDec); };
-$('encTo').onclick = function () { $('decIn').value = outEnc; updDec(); show('dec'); };
-$('decTo').onclick = function () { $('encIn').value = outDec; updEnc(); show('enc'); };
-if (bridge || navigator.share) { $('encShare').style.display = ''; $('decShare').style.display = ''; }
+$('encClear').onclick = function () { doClear($('encIn'), updEnc); };
+$('decClear').onclick = function () { doClear($('decIn'), updDec); };
+['enc', 'dec'].forEach(function (k) {
+  $(k + 'Copy').onclick = function () { actCopy(k); };
+  $(k + 'Share').onclick = function () { actShare(k); };
+  $(k + 'Save').onclick = function () { actSave(k); };
+  $(k + 'Fav').onclick = function () { actFav(k); };
+});
+$('encTo').onclick = function () { commit('enc'); if (outEnc) { $('decIn').value = outEnc; updDec(); } show('dec'); };
+$('decTo').onclick = function () { commit('dec'); if (outDec) { $('encIn').value = outDec; updEnc(); } show('enc'); };
+if (canShare()) { $('encShare').style.display = ''; $('decShare').style.display = ''; }
 $$('#seg button').forEach(function (b) { b.onclick = function () { setCase(b.getAttribute('data-c')); }; });
-document.addEventListener('focusin', function (e) { if (e.target && e.target.tagName === 'TEXTAREA') document.body.classList.add('kb'); });
-document.addEventListener('focusout', function (e) { if (e.target && e.target.tagName === 'TEXTAREA') document.body.classList.remove('kb'); });
+function isField(el) { return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'search')); }
+document.addEventListener('focusin', function (e) {
+  if (!isField(e.target)) return;
+  document.body.classList.add('kb');
+  var el = e.target;
+  setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 280);
+});
+document.addEventListener('focusout', function (e) { if (isField(e.target)) document.body.classList.remove('kb'); });
 
-/* ---------- key page ---------- */
+/* ---------- Key page ---------- */
+var KEYS = [], keyLines = [];
 (function () {
-  var g = $('keyGrid'), lines = [];
-  function tile(big, small) {
-    var n = document.createElement('span'); n.className = 't';
-    var b = document.createElement('b'); b.textContent = big;
-    var i = document.createElement('i'); i.textContent = small;
-    n.appendChild(b); n.appendChild(i); g.appendChild(n);
-  }
-  Object.keys(Zyph.MAP).forEach(function (k) { tile(Zyph.MAP[k], k); lines.push(k + '=' + Zyph.MAP[k]); });
-  tile(Zyph.SPACE_CODE, 'space'); lines.push('SPACE=' + Zyph.SPACE_CODE);
-  $('exIn').textContent = 'Hello World';
-  $('exOut').textContent = Zyph.encode('Hello World');
-  $('keyCopy').onclick = function () { doCopy(this, lines.join('\n')); };
+  var g = $('keyGrid');
+  Object.keys(Zyph.MAP).forEach(function (k) { KEYS.push({ l: k, c: Zyph.MAP[k], space: false }); keyLines.push(k + '=' + Zyph.MAP[k]); });
+  KEYS.push({ l: 'space', c: Zyph.SPACE_CODE, space: true }); keyLines.push('SPACE=' + Zyph.SPACE_CODE);
+  KEYS.forEach(function (k) {
+    var b = document.createElement('button'); b.className = 'kt' + (k.space ? ' space' : '');
+    var s = document.createElement('strong'), c = document.createElement('span'); c.textContent = k.c;
+    b.appendChild(s); b.appendChild(c);
+    b.onclick = function () {
+      if (copyText(k.c)) { buzz(); toast(t('copiedCode', k.c, k.space ? t('space') : k.l)); } else toast(t('copyFail'));
+    };
+    k.el = b; k.label = s; g.appendChild(b);
+  });
 })();
+function labelKeys() {
+  KEYS.forEach(function (k) {
+    var name = k.space ? t('space') : k.l;
+    k.label.textContent = name;
+    k.el.setAttribute('aria-label', name + ', ' + k.c + ', ' + t('copy'));
+  });
+}
+function filterKey() {
+  var q = $('keyQ').value.trim().toLowerCase(), any = false;
+  KEYS.forEach(function (k) {
+    var m = !q;
+    if (q) {
+      if (/^[0-9]+$/.test(q)) m = k.c.indexOf(q) > -1;
+      else m = k.l.toLowerCase() === q || (q.length > 1 && k.l === 'space' && 'space'.indexOf(q) === 0) || (k.space && t('space').indexOf($('keyQ').value.trim()) === 0);
+    }
+    k.el.hidden = !m; if (m) any = true;
+  });
+  $('keyNone').hidden = any;
+}
+$('keyQ').addEventListener('input', filterKey);
+$('keyCopy').onclick = function () { if (copyText(keyLines.join('\n'))) { buzz(); toast(t('copied')); } else toast(t('copyFail')); };
+$('exIn').textContent = 'Hello World';
+$('exOut').textContent = Zyph.encode('Hello World');
 
-/* ---------- settings page ---------- */
+/* ---------- History page ---------- */
+function fmtTime(ts) {
+  try { return new Date(ts).toLocaleString(LANG === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  catch (e) { return new Date(ts).toLocaleString(); }
+}
+function mkBtn(ic, label, cls, fn) {
+  var b = document.createElement('button'); b.className = 'ib sm ' + (cls || '');
+  b.setAttribute('aria-label', label); b.title = label; b.appendChild(icon(ic)); b.onclick = function (ev) { ev.stopPropagation(); fn(b); };
+  return b;
+}
+function listFor() { return H.filter(function (e) { return histF === 'all' || e.fav; }); }
+function renderHist() {
+  var nAll = H.length, nFav = H.filter(function (e) { return e.fav; }).length;
+  var sb = $$('#histSeg button');
+  sb[0].textContent = t('hAll') + ' (' + num(nAll) + ')'; sb[1].textContent = t('hFav') + ' (' + num(nFav) + ')';
+  sb.forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-f') === histF); });
+  $('histClearL').textContent = t(histF === 'all' ? 'clearHist' : 'clearFav');
+  var ul = $('histList'); ul.textContent = '';
+  var items = listFor(), box = $('histEmpty');
+  $('histFoot').hidden = !items.length;
+  if (!items.length) {
+    box.hidden = false; box.textContent = '';
+    var off = histF === 'all' && !S.histOn;
+    box.appendChild(icon(histF === 'fav' ? 'star' : 'inbox'));
+    var b = document.createElement('b'); b.textContent = t(off ? 'hOffT' : histF === 'fav' ? 'hFavEmptyT' : 'hEmptyT'); box.appendChild(b);
+    var s = document.createElement('span'); s.textContent = t(off ? 'hOffD' : histF === 'fav' ? 'hFavEmptyD' : 'hEmptyD'); box.appendChild(s);
+    var go = document.createElement('button'); go.textContent = t('goEnc'); go.onclick = function () { show('enc'); };
+    box.appendChild(document.createElement('br')); box.appendChild(go);
+    return;
+  }
+  box.hidden = true;
+  items.forEach(function (e) {
+    var li = document.createElement('li'); li.className = 'h ' + e.type;
+    var top = document.createElement('div'); top.className = 'h-top';
+    var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = t(e.type === 'enc' ? 'hEnc' : 'hDec');
+    var tm = document.createElement('span'); tm.textContent = fmtTime(e.ts);
+    top.appendChild(tag); top.appendChild(tm); li.appendChild(top);
+    var a = document.createElement('p'); a.className = 'h-in'; a.textContent = e.input; li.appendChild(a);
+    var o = document.createElement('p'); o.className = 'h-out'; o.textContent = e.output; li.appendChild(o);
+    var act = document.createElement('div'); act.className = 'h-act';
+    var star = mkBtn('star', t(e.fav ? 'unfav' : 'fav'), '', function () {
+      e.fav = !e.fav; if (!e.fav && !S.histOn) H.splice(H.indexOf(e), 1);
+      saveHist(); renderHist(); starState('enc'); starState('dec'); toast(t(e.fav ? 'addedFav' : 'removedFav'));
+    });
+    star.setAttribute('aria-pressed', e.fav ? 'true' : 'false'); act.appendChild(star);
+    act.appendChild(mkBtn('copy', t('copy'), '', function () { if (copyText(e.output)) { buzz(); toast(t('copied')); } else toast(t('copyFail')); }));
+    if (canShare()) act.appendChild(mkBtn('share', t('share'), '', function () { shareText(e.output); }));
+    act.appendChild(mkBtn('swap', t('open'), '', function () {
+      if (e.type === 'enc') { $('encIn').value = e.input; updEnc(); show('enc'); } else { $('decIn').value = e.input; updDec(); show('dec'); }
+    }));
+    act.appendChild(mkBtn('trash', t('del'), 'bad', function () {
+      var idx = H.indexOf(e); H.splice(idx, 1); saveHist(); renderHist(); starState('enc'); starState('dec');
+      toast(t('deleted'), t('undo'), function () { H.splice(Math.min(idx, H.length), 0, e); saveHist(); renderHist(); });
+    }));
+    li.appendChild(act);
+    li.onclick = function () { li.classList.toggle('open'); };
+    ul.appendChild(li);
+  });
+}
+$$('#histSeg button').forEach(function (b) { b.onclick = function () { histF = b.getAttribute('data-f'); renderHist(); }; });
+function historyText(list) {
+  var lines = [t('exportTitle'), t('exportedOn') + ': ' + new Date().toLocaleString(), t('entries') + ': ' + list.length, ''];
+  list.forEach(function (e) {
+    lines.push('[' + t(e.type === 'enc' ? 'hEnc' : 'hDec') + '] ' + new Date(e.ts).toLocaleString() + (e.fav ? ' \u2605 ' + t('starred') : ''));
+    lines.push((e.type === 'enc' ? t('inLabel') : t('codeLabel')) + ': ' + e.input);
+    lines.push((e.type === 'enc' ? t('codeLabel') : t('inLabel')) + ': ' + e.output);
+    lines.push('----------');
+  });
+  return lines.join('\n');
+}
+function exportList(list) {
+  if (!list.length) { toast(t('nothingExport')); return; }
+  saveFile('zyph-history-' + stamp() + '.txt', historyText(list));
+}
+$('histExport').onclick = function () { exportList(listFor()); };
+$('dExport').onclick = function () { exportList(H); };
+function askClearHist() {
+  var n = H.filter(function (e) { return !e.fav; }).length;
+  confirmBox(t('cHistT'), t('cHistB', num(n)), t('clear'), function () {
+    H = H.filter(function (e) { return e.fav; }); saveHist(); renderHist(); starState('enc'); starState('dec'); toast(t('histCleared'));
+  });
+}
+function askClearFav() {
+  var n = H.filter(function (e) { return e.fav; }).length;
+  confirmBox(t('cFavT'), t('cFavB', num(n)), t('clear'), function () {
+    H = H.filter(function (e) { return !e.fav; }); saveHist(); renderHist(); starState('enc'); starState('dec'); toast(t('favCleared'));
+  });
+}
+$('histClear').onclick = function () { if (histF === 'all') askClearHist(); else askClearFav(); };
+
+/* ---------- Settings page ---------- */
 function syncSettingsUI() {
   $$('.seg[data-k]').forEach(function (g) {
-    var k = g.getAttribute('data-k');
-    $$('button', g).forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-v') === S[k]); });
+    var k = g.getAttribute('data-k'), cur = k === 'lang' ? LANG : S[k];
+    $$('button', g).forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-v') === String(cur)); });
   });
   $$('.sw2').forEach(function (b) { b.setAttribute('aria-checked', !!S[b.getAttribute('data-k')]); });
 }
 function onSetting(k) {
   saveSettings();
   if (k === 'theme' || k === 'size') applyTheme();
+  if (k === 'lang') applyLang();
   if (k === 'format' || k === 'view') updEnc();
   if (k === 'case') setCase(S['case']);
   if (k === 'warn') updDec();
+  if (k === 'histMax') { trimHist(); saveHist(); }
   if (k === 'remText') {
     if (S.remText) { store('zyph.encText', $('encIn').value); store('zyph.decText', $('decIn').value); }
     else { drop('zyph.encText'); drop('zyph.decText'); }
@@ -544,23 +1153,61 @@ $$('.sw2').forEach(function (b) {
   var k = b.getAttribute('data-k');
   b.onclick = function () { S[k] = !S[k]; onSetting(k); };
 });
-$('clrText').onclick = function () {
-  drop('zyph.encText'); drop('zyph.decText');
-  $('encIn').value = ''; $('decIn').value = ''; updEnc(); updDec(); flash(this, 'Cleared');
+$('dHist').onclick = askClearHist;
+$('dFav').onclick = askClearFav;
+$('dText').onclick = function () {
+  confirmBox(t('cTextT'), t('cTextB'), t('clear'), function () {
+    drop('zyph.encText'); drop('zyph.decText'); sstore('zyph.s.enc', ''); sstore('zyph.s.dec', '');
+    $('encIn').value = ''; $('decIn').value = ''; updEnc(); updDec(); toast(t('textCleared'));
+  });
 };
-$('rstSet').onclick = function () {
-  S = {}; Object.keys(DEFAULTS).forEach(function (k) { S[k] = DEFAULTS[k]; });
-  saveSettings(); applyTheme(); syncSettingsUI(); setCase(S['case']); updEnc(); flash(this, 'Done');
+function resetSettings() { S = {}; Object.keys(DEFAULTS).forEach(function (k) { S[k] = DEFAULTS[k]; }); }
+$('dReset').onclick = function () {
+  confirmBox(t('cResetT'), t('cResetB'), t('reset'), function () {
+    resetSettings(); saveSettings(); LANG = pickLang(); applyTheme(); applyLang(); setCase(S['case']); toast(t('settingsReset'));
+  });
 };
-$('ver').textContent = 'App ' + APP_VERSION + ' \u00b7 Language spec v' + Zyph.VERSION;
+$('dAll').onclick = function () {
+  confirmBox(t('cAllT'), t('cAllB'), t('delete'), function () {
+    ['zyph.settings', 'zyph.hist', 'zyph.encText', 'zyph.decText', 'zyph.tab'].forEach(drop);
+    sstore('zyph.s.enc', ''); sstore('zyph.s.dec', '');
+    H = []; resetSettings(); LANG = pickLang(); $('encIn').value = ''; $('decIn').value = '';
+    applyTheme(); applyLang(); setCase(S['case']); show('set'); toast(t('allDeleted'));
+  });
+};
+$('shareApp').onclick = function () { shareText(t('shareText', URLS.site, URLS.apk)); if (!canShare()) { copyText(t('shareText', URLS.site, URLS.apk)); toast(t('copied')); } };
+$('privacy').onclick = function () {
+  var body = document.createElement('div');
+  PRIV[LANG].forEach(function (x) {
+    var h = document.createElement('h3'); h.textContent = x[0]; body.appendChild(h);
+    var p = document.createElement('p'); p.textContent = x[1]; body.appendChild(p);
+  });
+  openSheet(t('privT'), body, [{ label: t('privWeb'), fn: function () { openUrl(URLS.privacy); } }, { label: t('close'), cls: 'pri' }]);
+};
+
+/* ---------- language ---------- */
+function applyLang() {
+  LANG = pickLang();
+  var root = document.documentElement; root.setAttribute('lang', LANG);
+  $$('[data-i]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i')); });
+  $$('[data-iph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-iph'))); });
+  $$('[data-iaria]').forEach(function (el) { var v = t(el.getAttribute('data-iaria')); el.setAttribute('aria-label', v); if (el.tagName === 'BUTTON') el.title = v; });
+  $('ver').textContent = t('verLabel', APP_VERSION, Zyph.VERSION);
+  labelKeys(); filterKey(); renderHist(); syncSettingsUI();
+  updEnc(); updDec();
+}
 
 /* ---------- init ---------- */
 loadSettings();
+LANG = pickLang();
+loadHist();
 applyTheme();
-syncSettingsUI();
-if (S.remText) { $('encIn').value = load('zyph.encText') || ''; $('decIn').value = load('zyph.decText') || ''; }
-setCase(S['case']);
-updEnc();
+var d1 = sload('zyph.s.enc'), d2 = sload('zyph.s.dec');
+$('encIn').value = S.remText ? (load('zyph.encText') || d1 || '') : (d1 || '');
+$('decIn').value = S.remText ? (load('zyph.decText') || d2 || '') : (d2 || '');
+caseMode = S['case'];
+$$('#seg button').forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-c') === caseMode); });
+applyLang();
 var st = load('zyph.tab');
 if (S.remTab && PAGES.indexOf(st) > 0) show(st);
 })();

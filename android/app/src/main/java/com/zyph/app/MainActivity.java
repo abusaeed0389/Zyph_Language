@@ -20,13 +20,19 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
 /**
  * Zyph hosts the offline UI (assets/index.html) in a WebView.
  * Everything runs on the device: there is no INTERNET permission.
  */
 public class MainActivity extends Activity {
 
+    private static final int REQ_SAVE = 4101;
+
     private WebView web;
+    private String pendingText;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -68,6 +74,53 @@ public class MainActivity extends Activity {
         super.onConfigurationChanged(newConfig);
         if (web != null) {
             web.evaluateJavascript("window.__zyphSystemChanged&&window.__zyphSystemChanged()", null);
+        }
+    }
+
+    /** Let the page close a dialog or leave a tab before the app exits. */
+    @Override
+    public void onBackPressed() {
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        web.evaluateJavascript("(window.__zyphBack&&window.__zyphBack())?'1':'0'", value -> {
+            if (value == null || !value.contains("1")) {
+                super.onBackPressed();
+            }
+        });
+    }
+
+    /** Result of the "Save as TXT" file picker. No storage permission is needed. */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_SAVE) return;
+        String text = pendingText;
+        pendingText = null;
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+            notifySaved("cancel");
+            return;
+        }
+        if (text == null) {
+            notifySaved("fail");
+            return;
+        }
+        boolean ok = false;
+        try (OutputStream os = getContentResolver().openOutputStream(data.getData(), "wt")) {
+            if (os != null) {
+                os.write(text.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                ok = true;
+            }
+        } catch (Exception ignored) {
+        }
+        notifySaved(ok ? "ok" : "fail");
+    }
+
+    private void notifySaved(String state) {
+        if (web != null) {
+            web.evaluateJavascript("window.__zyphSaved&&window.__zyphSaved('" + state + "')", null);
         }
     }
 
@@ -141,6 +194,23 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 } catch (ActivityNotFoundException ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void saveText(final String name, final String text) {
+            runOnUiThread(() -> {
+                pendingText = text == null ? "" : text;
+                try {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TITLE, name == null || name.isEmpty() ? "zyph.txt" : name);
+                    startActivityForResult(i, REQ_SAVE);
+                } catch (ActivityNotFoundException e) {
+                    pendingText = null;
+                    notifySaved("fail");
                 }
             });
         }
